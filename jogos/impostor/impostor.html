@@ -17,7 +17,7 @@
         <!-- ============ TELA 0: MENU DE MODOS ============ -->
         <section id="modeMenuScreen" class="screen-wrap">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="modeMenu" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top-compact" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -68,7 +68,7 @@
         <!-- ============ FASE 1: CONFIGURAÇÃO LOCAL ============ -->
         <section id="configScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="config" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top-compact" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -118,7 +118,7 @@
                                 <i data-lucide="lightbulb"></i> Com dica
                             </button>
                         </div>
-                        <p class="mode-desc" id="modeDesc">O impostor não recebe nenhuma informação — precisa blefar do zero.</p>
+                        <p class="mode-desc" id="modeDesc">O impostor recebe apenas o tema da rodada e precisa blefar do zero.</p>
                     </div>
 
                     <div class="form-group">
@@ -131,6 +131,8 @@
                             <button type="button" class="theme-toggle" data-theme="filmes">Filmes &amp; Séries</button>
                             <button type="button" class="theme-toggle" data-theme="futebol">Futebol</button>
                             <button type="button" class="theme-toggle" data-theme="marvelDC">Marvel & DC</button>
+                            <button type="button" class="theme-toggle" data-theme="disney">Disney</button>
+                            <button type="button" class="theme-toggle" data-theme="teatroMusical">Teatro Musical</button>
                         </div>
                     </div>
 
@@ -147,7 +149,7 @@
         <!-- ============ FASE 2: REVELAÇÃO LOCAL ============ -->
         <section id="revealScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -187,7 +189,7 @@
         <!-- ============ FASE 3: SORTEIO ============ -->
         <section id="sortScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -218,7 +220,7 @@
         <!-- ============ FASE 4: RODADA LOCAL ============ -->
         <section id="playingScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -250,7 +252,7 @@
         <!-- ============ FASE 5: RESULTADO LOCAL ============ -->
         <section id="resultScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -289,7 +291,7 @@
         <!-- ============ ONLINE: MENU CRIAR/ENTRAR ============ -->
         <section id="onlineMenuScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="onlineMenu" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -330,7 +332,7 @@
         <!-- ============ ONLINE: LOBBY ============ -->
         <section id="lobbyScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="onlineMenu" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -371,7 +373,7 @@
                                 <i data-lucide="lightbulb"></i> Com dica
                             </button>
                         </div>
-                        <p class="mode-desc" id="onlineModeDesc">O impostor não recebe nenhuma informação — precisa blefar do zero.</p>
+                        <p class="mode-desc" id="onlineModeDesc">O impostor recebe apenas o tema da rodada e precisa blefar do zero.</p>
                     </div>
                     <div class="config-group">
                         <label class="config-label">Temas das Palavras</label>
@@ -383,6 +385,8 @@
                             <button type="button" class="theme-toggle" data-theme="filmes">Filmes &amp; Séries</button>
                             <button type="button" class="theme-toggle" data-theme="futebol">Futebol</button>
                             <button type="button" class="theme-toggle" data-theme="marvelDC">Marvel & DC</button>
+                            <button type="button" class="theme-toggle" data-theme="disney">Disney</button>
+                            <button type="button" class="theme-toggle" data-theme="teatroMusical">Teatro Musical</button>
                         </div>
                     </div>
                 </div>
@@ -412,7 +416,7 @@
         <!-- ============ ONLINE: REVELAÇÃO DO PAPEL ============ -->
         <section id="onlineRevealScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -457,7 +461,7 @@
         <!-- ============ ONLINE: ESCRITA (barra sticky + rodadas) ============ -->
         <section id="onlineWriteScreen" class="screen-wrap hidden write-screen-wrap">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -466,7 +470,6 @@
             </div>
 
             <div class="card-panel">
-                <!-- Barra sticky: fica entre o top-bar e o conteúdo, cola no topo ao rolar -->
                 <div class="online-write-bar hidden" id="onlineWriteBar">
                     <div class="online-write-bar-row">
                         <span class="online-write-bar-info" id="onlineWriteBarInfo">—</span>
@@ -500,7 +503,7 @@
         <!-- ============ ONLINE: ESCOLHA DE PRÓXIMA RODADA ============ -->
         <section id="onlineNextRoundScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -541,7 +544,7 @@
         <!-- ============ ONLINE: VOTAÇÃO ============ -->
         <section id="onlineVoteScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -582,7 +585,7 @@
         <!-- ============ ONLINE: RESULTADO ============ -->
         <section id="onlineResultScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-btn data-back-level="game" aria-label="Voltar">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -626,11 +629,11 @@
     <!-- Modal de confirmação para sair -->
     <div class="modal-overlay hidden" id="exitModal">
         <div class="modal-card">
-            <h3>Cancelar Partida?</h3>
-            <p>Se voltar à Rally, a partida atual será cancelada.</p>
+            <h3>Sair do Impostor?</h3>
+            <p>Você voltará ao menu da Rally.</p>
             <div class="modal-buttons">
                 <button class="btn btn-secondary" id="cancelExitBtn">Continuar</button>
-                <button class="btn btn-danger" id="confirmExitBtn">Sair da Partida</button>
+                <button class="btn btn-danger" id="confirmExitBtn">Sair</button>
             </div>
         </div>
     </div>

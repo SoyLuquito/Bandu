@@ -1,6 +1,5 @@
 // Rally - Impostor (Party Game)
 // Modo Local (Juntos) + Modo Online (Cada um no seu — Firebase)
-// Rodadas dinâmicas: começa com 1, votação a cada rodada para +1 ou votar. Limite 3.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import {
@@ -105,7 +104,55 @@ const HINT_GROUPS = {
         "Equipe de heróis": ["Vingadores","X-Men","Quarteto Fantástico","Guardiões da Galáxia","Liga da Justiça","Jovens Titãs","Esquadrão Suicida","Sociedade da Justiça","Defensores","Inumanos","Aves de Rapina","Thunderbolts"],
         "Identidade secreta de herói": ["Peter Parker","Bruce Wayne","Clark Kent","Tony Stark","Matt Murdock","Barry Allen","Steve Rogers","Dick Grayson","T'Challa","Oliver Queen","Wade Wilson","Bruce Banner","Natasha Romanoff"],
         "Personagem dos X-Men": ["Wolverine","Professor Xavier","Magneto","Tempestade","Ciclope","Jean Grey","Mística","Noturno","Fera","Gambit","Vampira","Colossus"]
+    },
+    disney: {
+        "Filme da Disney": [
+            "Branca de Neve e os Sete Anões","Pinóquio","Dumbo","Bambi","Cinderela","Alice no País das Maravilhas","Peter Pan","A Dama e o Vagabundo","A Bela Adormecida","101 Dálmatas","A Espada Era a Lei","Mogli: O Menino Lobo","Os Aristogatas","Robin Hood","Bernardo e Bianca","O Cão e a Raposa","O Caldeirão Mágico","A Pequena Sereia","A Bela e a Fera","Aladdin","O Rei Leão","Pocahontas","O Corcunda de Notre Dame","Hércules","Mulan","Tarzan","Dinossauro","A Nova Onda do Imperador","Atlantis: O Reino Perdido","Lilo & Stitch","Planeta do Tesouro","Irmão Urso","Nem que a Vaca Tussa","O Galinho Chicken Little","A Família do Futuro","Bolt: Supercão","A Princesa e o Sapo","Enrolados","O Ursinho Pooh","Detona Ralph","Frozen: Uma Aventura Congelante","Operação Big Hero","Zootopia","Moana","WiFi Ralph","Frozen 2","Raya e o Último Dragão","Encanto","Moana 2","Zootopia 2",
+            "Toy Story","Vida de Inseto","Toy Story 2","Monstros S.A.","Procurando Nemo","Os Incríveis","Carros","Ratatouille","WALL-E","Up: Altas Aventuras","Toy Story 3","Carros 2","Valente","Universidade Monstros","Divertida Mente","O Bom Dinossauro","Procurando Dory","Carros 3","Viva: A Vida é uma Festa","Os Incríveis 2","Toy Story 4","Dois Irmãos","Soul","Luca","Red: Crescer é uma Fera","Lightyear","Elementos","Divertida Mente 2","Elio","Toy Story 5",
+            "Piratas do Caribe","Abracadabra","Mary Poppins","Se Meu Fusca Falasse","Tron: O Legado","Sexta-Feira Muito Louca","Operação Babá","A Montanha Enfeitiçada","O Aprendiz de Feiticeiro","O Diário de um Banana"
+        ],
+        "Princesa da Disney": [
+            "Branca de Neve","Cinderela","Aurora","Ariel","Bela","Jasmine","Pocahontas","Mulan","Tiana","Rapunzel","Merida","Elsa","Anna","Moana","Vanellope","Megara","Esmeralda"
+        ],
+        "Personagem da Disney": [
+            "Mickey Mouse","Minnie Mouse","Pato Donald","Pateta","Pluto","Tio Patinhas","Margarida","Stitch","Lilo","Nani","Simba","Nala","Timão","Pumba","Mufasa","Zazu","Rafiki","Ariel","Sebastião","Linguado","Rapunzel","Flynn Rider","Pascal","Elsa","Anna","Olaf","Kristoff","Sven","Bela","Fera","Lumière","Horloge","Gaston","Aladdin","Gênio","Abu","Jasmine","Rajah","Mulan","Mushu","Hércules","Megara","Hades","Tarzan","Jane","Pocahontas","Moana","Maui","Tiana","Naveen","Louis","Baymax","Hiro","Ralph","Vanellope","Conserta Felix","Judy Hopps","Nick Wilde","Balu","Mogli","Bagheera","Robin Hood","Dumbo","Bambi","Pinóquio","Gepeto","Grilo Falante","Peter Pan","Wendy","Sininho","Capitão Gancho","Alice","Chapeleiro Maluco","Coelho Branco","Gato de Cheshire","Ursinho Pooh","Leitão","Tigrão","Bolt","Chicken Little","Kuzco","Pacha","Kronk","Woody","Buzz Lightyear","Jessie","Rex","Slinky","Porquinho","Lotso","Senhor Cabeça de Batata","Forky","Relâmpago McQueen","Mate","Sally","Doc Hudson","Mike Wazowski","Sulley","Boo","Nemo","Dory","Marlin","Remy","Linguini","WALL-E","Eva","Carl Fredricksen","Russell","Alegria","Tristeza","Raiva","Medo","Nojinho","Ansiedade","Riley","Miguel Rivera","Héctor","Ernesto de la Cruz","Merida","Luca","Alberto"
+        ],
+        "Vilão da Disney": [
+            "Rainha Má","Malévola","Capitão Gancho","Cruella de Vil","Úrsula","Jafar","Scar","Hades","Frollo","Gaston","Yzma","Dr. Facilier","Mãe Gothel","Hans","Tamatoa","Rei Doce","Síndrome","Zurg","Davy Jones","Ernesto de la Cruz"
+        ]
+    },
+    teatroMusical: {
+        "Protagonista de Teatro Musical": [
+            "Elphaba (Wicked)","Glinda (Wicked)","Alexander Hamilton (Hamilton)","Eliza Hamilton (Hamilton)","Jean Valjean (Les Misérables)","Fantine (Les Misérables)","Cosette (Les Misérables)","Éponine (Les Misérables)","O Fantasma (O Fantasma da Ópera)","Christine Daaé (O Fantasma da Ópera)","Sweeney Todd (Sweeney Todd)","Maria (West Side Story)","Tony (West Side Story)","Danny Zuko (Grease)","Sandy (Grease)","Elle Woods (Legalmente Loira)","Regina George (Meninas Malvadas)","Cady Heron (Meninas Malvadas)","Lydia Deetz (Beetlejuice)","Beetlejuice (Beetlejuice)","Wandinha Addams (A Família Addams)","Mary Poppins (Mary Poppins)","Matilda (Matilda)","Billy Elliot (Billy Elliot)","Shrek (Shrek: O Musical)","Fiona (Shrek: O Musical)","Donna Sheridan (Mamma Mia!)","Sophie Sheridan (Mamma Mia!)","Simba (O Rei Leão)","Ariel (A Pequena Sereia)","Aladdin (Aladdin)","Bela (A Bela e a Fera)","Elsa (Frozen)","Anna (Frozen)","Lola (Kinky Boots)","Charlie Price (Kinky Boots)","Jenna (Waitress)","Evan Hansen (Dear Evan Hansen)","Veronica Sawyer (Heathers)","Eurydice (Hadestown)","Orpheus (Hadestown)","Eva Perón (Evita)","Maria Rainer (A Noviça Rebelde)","Velma Kelly (Chicago)","Roxie Hart (Chicago)","Effie White (Dreamgirls)","Deena Jones (Dreamgirls)","Celie (A Cor Púrpura)","Frankie Valli (Jersey Boys)","Tracy Turnblad (Hairspray)","Sally Bowles (Cabaret)","Zach (A Chorus Line)","Fanny Brice (Funny Girl)","Dorothy Gale (O Mágico de Oz)"
+        ],
+        "Coadjuvante de Teatro Musical": [
+            "Fiyero (Wicked)","Nessarose (Wicked)","Aaron Burr (Hamilton)","Angelica Schuyler (Hamilton)","George Washington (Hamilton)","Lafayette (Hamilton)","Javert (Les Misérables)","Marius (Les Misérables)","Enjolras (Les Misérables)","Raoul (O Fantasma da Ópera)","Sra. Lovett (Sweeney Todd)","Johanna (Sweeney Todd)","Anita (West Side Story)","Riff (West Side Story)","Rizzo (Grease)","Kenickie (Grease)","Sonny (Grease)","Emmett (Legalmente Loira)","Vivian Kensington (Legalmente Loira)","Professor Callahan (Legalmente Loira)","Paulette Bonafonté (Legalmente Loira)","Warner Huntington III (Legalmente Loira)","Aaron Samuels (Meninas Malvadas)","Janis (Meninas Malvadas)","Damian (Meninas Malvadas)","Gretchen Wieners (Meninas Malvadas)","Karen Smith (Meninas Malvadas)","Barbara Maitland (Beetlejuice)","Adam Maitland (Beetlejuice)","Morticia Addams (A Família Addams)","Gomez Addams (A Família Addams)","Fester Addams (A Família Addams)","Tropeço (A Família Addams)","Bert (Mary Poppins)","Srta. Honey (Matilda)","Sr. Wormwood (Matilda)","Sra. Wormwood (Matilda)","Sra. Wilkinson (Billy Elliot)","Burro (Shrek: O Musical)","Tanya (Mamma Mia!)","Rosie (Mamma Mia!)","Sam Charmichael (Mamma Mia!)","Harry Bright (Mamma Mia!)","Bill Austin (Mamma Mia!)","Timão (O Rei Leão)","Pumba (O Rei Leão)","Mufasa (O Rei Leão)","Nala (O Rei Leão)","Príncipe Eric (A Pequena Sereia)","Rei Tritão (A Pequena Sereia)","Linguado (A Pequena Sereia)","Sebastião (A Pequena Sereia)","Jasmine (Aladdin)","Gênio (Aladdin)","Fera (A Bela e a Fera)","Lefou (A Bela e a Fera)","Lumiere (A Bela e a Fera)","Srta. Potts (A Bela e a Fera)","Madame de la Grande Bouché (A Bela e a Fera)","Babette (A Bela e a Fera)","Olaf (Frozen)","Dmitry (Anastasia)","Dr. Pomatter (Waitress)","Connor Murphy (Dear Evan Hansen)","Heather McNamara (Heathers)","Heather Duke (Heathers)","Martha Dunnstock (Heathers)","Kurt Kelly (Heathers)","Ram Sweeney (Heathers)","Persephone (Hadestown)","Hermes (Hadestown)","A Rainha (Six)","Catarina de Aragão (Six)","Ana Bolena (Six)","Jane Seymour (Six)","Capitão von Trapp (A Noviça Rebelde)","Billy Flynn (Chicago)","Lorrel Robinson (Dreamgirls)","Curtis Taylor Jr. (Dreamgirls)","C.C. White (Dreamgirls)","Nettie (A Cor Púrpura)","Albert Mister (A Cor Púrpura)","Shug Avery (A Cor Púrpura)","Sofia (A Cor Púrpura)","Harpo (A Cor Púrpura)","Squeak Gralha (A Cor Púrpura)","Edna Turnblad (Hairspray)","Wilbur Turnblad (Hairspray)","Corny Collins (Hairspray)","Penny Pingleton (Hairspray)","Link Larkin (Hairspray)","Amber Von Tussle (Hairspray)","Maybelle (Hairspray)","Seaweed (Hairspray)","The Emcee (Cabaret)","Cliff Bradshaw (Cabaret)","Cassie (A Chorus Line)","Larry (A Chorus Line)","Bobby Mills (A Chorus Line)","Mike Costa (A Chorus Line)","Sheila Bryant (A Chorus Line)","Judy Turner (A Chorus Line)","Nicky Arnstein (Funny Girl)","Chapeuzinho Vermelho (Into the Woods)","Cinderella (Into the Woods)","O Padeiro (Into the Woods)","Espantalho (O Mágico de Oz)","Homem de Lata (O Mágico de Oz)","Leão Covarde (O Mágico de Oz)","Sininho (Peter Pan)"
+        ],
+        "Vilão de Teatro Musical": [
+            "O Mágico de Oz (Wicked)","Madame Morrible (Wicked)","Javert (Les Misérables)","Callahan (Legalmente Loira)","Regina George (Meninas Malvadas)","Miss Hannigan (Annie)","Diretora Trunchbull (Matilda)","Lord Farquaad (Shrek: O Musical)","Scar (O Rei Leão)","Úrsula (A Pequena Sereia)","Gaston (A Bela e a Fera)","Heather Chandler (Heathers)","J.D. (Heathers)","Hades (Hadestown)","Curtis Taylor Jr. (Dreamgirls)","Velma Von Tussle (Hairspray)","A Bruxa (Into the Woods)","Capitão Gancho (Peter Pan)"
+        ],
+        "Musical da Broadway": [
+            "Wicked","Hamilton","Les Misérables","O Fantasma da Ópera","Sweeney Todd","West Side Story","Grease","Legalmente Loira","Meninas Malvadas","Beetlejuice","A Família Addams","Mary Poppins","Annie","Matilda","Billy Elliot","Shrek: O Musical","Mamma Mia!","O Rei Leão","A Pequena Sereia","Aladdin","A Bela e a Fera","Frozen","Anastasia","Kinky Boots","Waitress","Dear Evan Hansen","Heathers","Hadestown","Pippin","Six","Evita","O Homem de La Mancha","A Noviça Rebelde","Chicago","Dreamgirls","A Cor Púrpura","Jersey Boys","MJ: O Musical","Tina: The Tina Turner Musical","Hairspray","Cabaret","A Chorus Line","Funny Girl","Into the Woods","Peter Pan","O Mágico de Oz","O Livro de Mórmon","O Despertar da Primavera","Rent","Once","Moulin Rouge!","A Pequena Loja dos Horrores","Cats","Natasha, Pierre & The Great Comet of 1812","Rocky: O Musical","O Guarda-Costas","O Rei do Show","O Jovem Frankenstein","O Corcunda de Notre Dame","Charlie e a Fábrica de Chocolate","A Escola de Rock"
+        ],
+        "Musical que tem filme": [
+            "Les Misérables","O Fantasma da Ópera","Sweeney Todd","West Side Story","Grease","Legalmente Loira","Meninas Malvadas","Beetlejuice","A Família Addams","Mary Poppins","Annie","Matilda","Billy Elliot","Shrek: O Musical","Mamma Mia!","O Rei Leão","A Pequena Sereia","Aladdin","A Bela e a Fera","Frozen","Anastasia","Dear Evan Hansen","A Noviça Rebelde","Chicago","Dreamgirls","A Cor Púrpura","Jersey Boys","Hairspray","Cabaret","Funny Girl","Into the Woods","Peter Pan","O Mágico de Oz","Rent","Once","Moulin Rouge!","A Pequena Loja dos Horrores","Cats","O Guarda-Costas","O Rei do Show","O Corcunda de Notre Dame","Charlie e a Fábrica de Chocolate","A Escola de Rock","Lala land"
+        ]
     }
+};
+
+// ============================================================
+// NOMES AMIGÁVEIS DOS TEMAS
+// ============================================================
+const THEME_LABELS = {
+    animais: 'Animais',
+    profissoes: 'Profissões',
+    objetos: 'Objetos',
+    comidas: 'Comidas',
+    filmes: 'Filmes & Séries',
+    futebol: 'Futebol',
+    marvelDC: 'Marvel & DC',
+    disney: 'Disney',
+    teatroMusical: 'Teatro Musical'
 };
 
 // ============================================================
@@ -129,6 +176,7 @@ const state = {
         impostorMode: 'blind',
         selectedThemes: new Set(),
         currentWord: null,
+        currentTheme: null,
         infiltratedWords: [],
         impostorNames: [],
         revealIndex: 0,
@@ -136,7 +184,9 @@ const state = {
         firstSpeaker: null,
         usedWords: new Set(),
         isTransitioning: false,
-        isRolling: false
+        isRolling: false,
+        // histórico do jogo atual (pra voltar ao config)
+        inGame: false
     },
     online: {
         uid: null,
@@ -156,7 +206,7 @@ const state = {
         lastPlayerOnTurn: null,
         pendingAction: null,
         roomCodeVisible: false,
-        nextRoundChoice: null // 'mais' | 'votar' | null
+        nextRoundChoice: null
     }
 };
 
@@ -293,10 +343,60 @@ function askName(callback) {
 }
 
 // ============================================================
+// NAVEGAÇÃO EM CASCATA (VOLTAR)
+// ============================================================
+document.querySelectorAll('[data-back-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const level = btn.dataset.backLevel;
+
+        if (level === 'modeMenu') {
+            // Tela de Juntos/Online → volta pro index.html
+            exitModal.classList.remove('hidden');
+            return;
+        }
+
+        if (level === 'config') {
+            // Tela de configuração → volta pro modeMenu (Juntos/Online)
+            if (state.local.inGame) {
+                exitModal.classList.remove('hidden');
+            } else {
+                showScreen('modeMenu');
+            }
+            return;
+        }
+
+        if (level === 'game') {
+            // Durante o jogo (local ou online) → volta pra configuração
+            if (state.gameMode === 'local') {
+                state.local.inGame = false;
+                renderLocalConfig();
+                showScreen('config');
+            } else {
+                // online: volta pro lobby
+                if (state.online.roomCode) {
+                    renderLobby();
+                    showScreen('lobby');
+                } else {
+                    showScreen('onlineMenu');
+                }
+            }
+            return;
+        }
+
+        if (level === 'onlineMenu') {
+            // Lobby / Online menu → volta pro modeMenu
+            showScreen('modeMenu');
+            return;
+        }
+    });
+});
+
+// ============================================================
 // MENU DE MODOS
 // ============================================================
 document.getElementById('modeLocalBtn').addEventListener('click', () => {
     state.gameMode = 'local';
+    state.local.inGame = false;
     renderLocalConfig();
     showScreen('config');
 });
@@ -373,6 +473,7 @@ function renderLocalConfig() {
     state.local.impostorMode = 'blind';
     state.local.selectedThemes = new Set();
     state.local.usedWords = new Set();
+    state.local.inGame = false;
     refreshLocalPlayerList();
     refreshLocalImpostorLimits();
     document.querySelectorAll('#impostorCountGroup .chip-btn').forEach(b => {
@@ -381,7 +482,7 @@ function renderLocalConfig() {
     document.querySelectorAll('.segment-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.mode === 'blind');
     });
-    document.getElementById('modeDesc').textContent = 'O impostor não recebe nenhuma informação — precisa blefar do zero.';
+    document.getElementById('modeDesc').textContent = MODE_DESCRIPTIONS.blind;
     document.querySelectorAll('#themeGrid .theme-toggle').forEach(b => b.classList.remove('active'));
     localInputs.player.value = '';
     if (window.lucide) lucide.createIcons();
@@ -401,7 +502,7 @@ document.querySelectorAll('#impostorCountGroup .chip-btn').forEach(btn => {
 });
 
 const MODE_DESCRIPTIONS = {
-    blind: 'O impostor não recebe nenhuma informação — precisa blefar do zero.',
+    blind: 'O impostor recebe apenas o tema da rodada e precisa blefar do zero.',
     infiltrated: 'O impostor recebe outra palavra do mesmo tema e nem sabe que é o impostor.',
     hint: 'O impostor recebe apenas uma dica vaga sobre a palavra.'
 };
@@ -433,6 +534,7 @@ document.getElementById('startGameBtn').addEventListener('click', () => {
     if (state.local.selectedThemes.size === 0) { alert('Selecione pelo menos um tema!'); return; }
     state.local.usedWords.clear();
     state.local.revealIndex = 0;
+    state.local.inGame = true;
     setupLocalRound();
 });
 
@@ -440,6 +542,7 @@ function setupLocalRound() {
     state.local.isTransitioning = false;
     state.local.isRolling = false;
     state.local.currentWord = pickWordFrom(state.local.selectedThemes, state.local.usedWords);
+    state.local.currentTheme = THEME_LABELS[state.local.currentWord.cat] || state.local.currentWord.cat;
     const shuffled = shuffle([...state.local.players]);
     state.local.impostorNames = shuffled.slice(0, state.local.impostorCount);
     state.local.infiltratedWords = [];
@@ -475,6 +578,16 @@ function renderLocalReveal() {
             const fake = state.local.infiltratedWords[impostorIndex] || state.local.currentWord;
             secretLabel.innerText = 'Sua palavra';
             secretContent.innerText = fake.word;
+        } else if (state.local.impostorMode === 'blind') {
+            // NOVO: apenas o TEMA da rodada
+            cardBack.classList.add('is-impostor');
+            secretContent.classList.add('is-impostor-text');
+            secretLabel.innerText = 'Tema da rodada';
+            secretContent.innerText = state.local.currentTheme;
+            const hintEl = document.createElement('p');
+            hintEl.className = 'card-back-hint';
+            hintEl.innerText = 'Blefe! Descubra a palavra pelas dicas dos outros.';
+            cardBack.appendChild(hintEl);
         } else {
             cardBack.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
@@ -587,6 +700,8 @@ function renderLocalResult() {
         if (state.local.impostorMode === 'infiltrated') {
             const fake = state.local.infiltratedWords[i];
             chip.innerText = fake ? `${name} (${fake.word})` : name;
+        } else if (state.local.impostorMode === 'blind') {
+            chip.innerText = `${name} (tema: ${state.local.currentTheme})`;
         } else {
             chip.innerText = name;
         }
@@ -597,6 +712,7 @@ function renderLocalResult() {
 
 document.getElementById('nextRoundBtn').addEventListener('click', () => setupLocalRound());
 document.getElementById('backToConfigBtn').addEventListener('click', () => {
+    state.local.inGame = false;
     renderLocalConfig();
     showScreen('config');
 });
@@ -615,6 +731,7 @@ onAuthStateChanged(auth, (user) => {
         }
     }
 });
+
 async function ensureAuth() {
     if (auth.currentUser) { state.online.uid = auth.currentUser.uid; return true; }
     try {
@@ -774,6 +891,7 @@ function cleanupAndHome() {
     state.online.pendingAction = null;
     state.online.roomCodeVisible = false;
     state.online.nextRoundChoice = null;
+    state.gameMode = null;
     showScreen('modeMenu');
 }
 
@@ -799,7 +917,6 @@ async function maybeAdvancePhase(status) {
             }
         }
     } else if (status === 'escrita') {
-        // Só avança quando TODOS preencheram a rodada atual
         const players = getPlayersArray(room);
         const totalRodadas = room.jogo?.palavras?.__totalRodadas || 1;
         const rodadaAtual = room.jogo?.rodadaAtual || 1;
@@ -814,13 +931,11 @@ async function maybeAdvancePhase(status) {
             state.online.lastPhaseKey = key;
             const maxRodadas = room.config?.maxRodadas || MAX_RODADAS;
             if (rodadaAtual >= maxRodadas) {
-                // Última rodada concluída → vai direto pra votação
                 await updateDoc(state.online.roomRef, {
                     status: 'votacao',
                     'jogo.votos': {}
                 });
             } else {
-                // Vai para tela de escolha +1 / votar
                 await updateDoc(state.online.roomRef, {
                     status: 'escolha',
                     'jogo.proximaRodadaVotos': {},
@@ -842,7 +957,6 @@ async function maybeAdvancePhase(status) {
             state.online.lastPhaseKey = key;
             const maioriaMais = mais > votar;
             if (maioriaMais) {
-                // Prepara rodada seguinte
                 const novaRodada = (room.jogo?.rodadaAtual || 1) + 1;
                 const palavras = room.jogo?.palavras || {};
                 const palavrasAtualizadas = {};
@@ -858,7 +972,6 @@ async function maybeAdvancePhase(status) {
                     'jogo.ordemEscrita': shuffle(players.map(p => p.uid))
                 });
             } else {
-                // Vai votar
                 await updateDoc(state.online.roomRef, {
                     status: 'votacao',
                     'jogo.votos': {}
@@ -1023,6 +1136,9 @@ async function startOnlineRound() {
         impostorIds.forEach((uid, i) => { infiltratedWords[uid] = picks[i]; });
     }
 
+    // Tema amigável da rodada (para o modo blind)
+    const themeLabel = THEME_LABELS[wordObj.cat] || wordObj.cat;
+
     const ordemEscrita = shuffle(players.map(p => p.uid));
     const palavrasIniciais = {};
     players.forEach(p => { palavrasIniciais[p.uid] = []; });
@@ -1030,16 +1146,20 @@ async function startOnlineRound() {
     const jogadoresAtualizados = {};
     players.forEach(p => {
         const isImpostor = impostorIds.includes(p.uid);
+        let palavra;
+        if (isImpostor) {
+            if (config.impostorMode === 'infiltrated') palavra = infiltratedWords[p.uid].word;
+            else if (config.impostorMode === 'hint') palavra = `Dica: ${wordObj.hint}`;
+            else palavra = `Tema: ${themeLabel}`;
+        } else {
+            palavra = wordObj.word;
+        }
         jogadoresAtualizados[p.uid] = {
             nome: p.nome,
             pronto: true,
             pontos: p.pontos || 0,
             papel: isImpostor ? 'impostor' : 'jogador',
-            palavra: isImpostor
-                ? (config.impostorMode === 'infiltrated' ? infiltratedWords[p.uid].word
-                   : config.impostorMode === 'hint' ? `Dica: ${wordObj.hint}`
-                   : 'IMPOSTOR')
-                : wordObj.word,
+            palavra: palavra,
             viuPapel: false
         };
     });
@@ -1059,6 +1179,7 @@ async function startOnlineRound() {
         jogo: {
             rodadaAtual: 1,
             palavraReal: wordObj.word,
+            temaReal: themeLabel,
             dica: wordObj.hint,
             tema: wordObj.cat,
             impostorIds,
@@ -1097,11 +1218,20 @@ function renderOnlineReveal() {
     const oldHint = back.querySelector('.card-back-hint');
     if (oldHint) oldHint.remove();
 
+    const mode = room.jogo?.impostorMode || 'blind';
     if (me.papel === 'impostor') {
-        const mode = room.jogo?.impostorMode || 'blind';
         if (mode === 'infiltrated') {
             secretLabel.innerText = 'Sua palavra';
             secretContent.innerText = me.palavra;
+        } else if (mode === 'blind') {
+            back.classList.add('is-impostor');
+            secretContent.classList.add('is-impostor-text');
+            secretLabel.innerText = 'Tema da rodada';
+            secretContent.innerText = room.jogo.temaReal;
+            const hintEl = document.createElement('p');
+            hintEl.className = 'card-back-hint';
+            hintEl.innerText = 'Blefe! Descubra a palavra pelas dicas dos outros.';
+            back.appendChild(hintEl);
         } else {
             back.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
@@ -1163,8 +1293,6 @@ function renderOnlineWrite() {
 
     const ordem = jogo.ordemEscrita || [];
     const palavras = jogo.palavras || {};
-
-    // Descobre quem está na vez agora (primeiro que não mandou a palavra da rodadaAtual)
     let jogadorDaVez = null;
     for (const uid of ordem) {
         const arr = palavras[uid] || [];
@@ -1305,7 +1433,6 @@ async function sendOnlineWord(auto = false) {
     const ordem = jogo.ordemEscrita || [];
     const palavras = jogo.palavras || {};
 
-    // Confirma que é minha vez
     let jogadorDaVez = null;
     for (const uid of ordem) {
         const arr = palavras[uid] || [];
@@ -1357,7 +1484,6 @@ function renderOnlineNextRound() {
     document.getElementById('nextRoundBadge').innerText = `Rodada ${rodadaAtual} de ${totalRodadas} concluída`;
     document.getElementById('nextRoundSub').innerText = 'A maioria decide';
 
-    // Verifica se é a última rodada possível
     if (rodadaAtual >= totalRodadas) {
         showScreen('onlineWrite');
         return;
@@ -1367,17 +1493,14 @@ function renderOnlineNextRound() {
     const players = getPlayersArray(room);
     const meuVoto = votos[state.online.uid] || null;
 
-    // Marca o botão escolhido
     const addBtn = document.getElementById('addRoundBtn');
     const voteBtn = document.getElementById('voteNowBtn');
     addBtn.classList.toggle('selected', meuVoto === 'mais');
     voteBtn.classList.toggle('selected', meuVoto === 'votar');
 
-    // Contador
     const totalVotado = Object.values(votos).filter(v => v === 'mais' || v === 'votar').length;
     document.getElementById('nextRoundCount').innerText = `${totalVotado}/${players.length}`;
 
-    // Status
     const mais = Object.values(votos).filter(v => v === 'mais').length;
     const votar = Object.values(votos).filter(v => v === 'votar').length;
     const statusEl = document.getElementById('nextRoundStatus');
@@ -1386,7 +1509,6 @@ function renderOnlineNextRound() {
         <div class="status-line"><span>Votar agora</span><strong>${votar}</strong></div>
     `;
 
-    // Botões (recria para evitar listeners duplicados)
     const newAdd = addBtn.cloneNode(true);
     addBtn.parentNode.replaceChild(newAdd, addBtn);
     const newVote = voteBtn.cloneNode(true);
@@ -1511,6 +1633,8 @@ function renderOnlineResult() {
             label += ` (${jogo.infiltratedWords[uid].word})`;
         } else if (jogo.impostorMode === 'hint' && jogo.dica) {
             label += ` (Dica: ${jogo.dica})`;
+        } else if (jogo.impostorMode === 'blind' && jogo.temaReal) {
+            label += ` (tema: ${jogo.temaReal})`;
         }
         chip.innerText = label;
         impContainer.appendChild(chip);
@@ -1547,7 +1671,6 @@ function renderOnlineResult() {
         sub.innerText = 'Ele enganou a maioria 😈';
     }
 
-    // Lista de palavras de todas as rodadas
     const wordList = document.getElementById('onlineResultWords');
     wordList.innerHTML = '';
     const jogadores = getPlayersArray(room);
@@ -1604,16 +1727,18 @@ function renderOnlineResult() {
 }
 
 // ============================================================
-// EXIT / AD
+// SAIR
 // ============================================================
-document.querySelectorAll('[data-exit-btn]').forEach(btn => {
-    btn.addEventListener('click', () => { exitModal.classList.remove('hidden'); });
+document.getElementById('cancelExitBtn').addEventListener('click', () => {
+    exitModal.classList.add('hidden');
 });
-document.getElementById('cancelExitBtn').addEventListener('click', () => { exitModal.classList.add('hidden'); });
 document.getElementById('confirmExitBtn').addEventListener('click', () => {
     window.location.href = '../../index.html';
 });
 
+// ============================================================
+// MODAL "Apoie ou anuncie aqui"
+// ============================================================
 const adBanners = document.querySelectorAll('[data-ad-banner]');
 const adOverlay = document.getElementById('adOverlay');
 const adModal = document.getElementById('adModal');
@@ -1634,7 +1759,7 @@ function closeAdModal() {
     adTabs.forEach(t => { const a = t.dataset.adTab === 'advertise'; t.classList.toggle('active', a); t.setAttribute('aria-selected', a ? 'true' : 'false'); });
     adPanels.forEach(p => p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise'));
     adCopyBtn.textContent = 'Copiar'; adCopyBtn.classList.remove('copied'); adCopiedMsg.classList.remove('show');
-    adCopyPixBtn.textContent = 'Copiar'; adCopyPixBtn.classList.remove('copied'); adCopiedPixMsg.classList.remove('show');
+    adCopyPixBtn.textContent = 'Copiar chave'; adCopyPixBtn.classList.remove('copied'); adCopiedPixMsg.classList.remove('show');
 }
 adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
 adModalClose.addEventListener('click', closeAdModal);
@@ -1662,7 +1787,7 @@ function flashCopied(btn, msgEl, label) {
     setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); msgEl.classList.remove('show'); }, 2200);
 }
 adCopyBtn.addEventListener('click', async () => { if (await copyText(adEmailText.textContent.trim())) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar'); });
-adCopyPixBtn.addEventListener('click', async () => { if (await copyText(adPixText.textContent.trim())) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar'); });
+adCopyPixBtn.addEventListener('click', async () => { if (await copyText(adPixText.textContent.trim())) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave'); });
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { exitModal.classList.add('hidden'); nameModal.classList.add('hidden'); closeAdModal(); }

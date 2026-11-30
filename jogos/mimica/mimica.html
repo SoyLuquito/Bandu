@@ -17,7 +17,7 @@
         <!-- ================= FASE 1: CONFIGURAÇÃO ================= -->
         <section id="configScreen" class="screen-wrap">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-back-home aria-label="Voltar à Rally">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top-compact" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -38,13 +38,13 @@
                 <div class="panel-rules">
                     <h2 class="panel-subtitle">Como jogar?</h2>
                     <p class="panel-desc" id="rulesIndividual">
-                        Um jogador <strong>sorteia</strong> e escolhe entre duas palavras. Ele deve representá-la
+                        Um jogador <strong>sorteia</strong> e escolhe entre três palavras. Ele deve representá-la
                         usando apenas <strong>gestos</strong>, sem falar ou fazer sons. Os outros precisam
                         <strong>adivinhar</strong> antes que o <strong>tempo acabe</strong>! Quem acertar ganha
                         <strong>3 pontos</strong>, e o mímico ganha <strong>2 pontos extras</strong> se alguém acertar.
                     </p>
                     <p class="panel-desc hidden" id="rulesTeam">
-                        Um jogador <strong>sorteia</strong> e escolhe entre duas palavras. Ele deve representá-la
+                        Um jogador <strong>sorteia</strong> e escolhe entre três palavras. Ele deve representá-la
                         usando apenas <strong>gestos</strong>, sem falar ou fazer sons. <strong>Sua equipe</strong>
                         precisa adivinhar antes que o <strong>tempo acabe</strong>! Se acertar, a equipe ganha
                         <strong>3 pontos</strong>.
@@ -64,6 +64,19 @@
                                 <i data-lucide="users"></i> Equipes
                             </button>
                         </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Quem faz a mímica?</label>
+                        <div class="segmented-control">
+                            <button type="button" class="segment-btn active" data-actor-mode="rotation">
+                                <i data-lucide="shuffle"></i> Sorteio
+                            </button>
+                            <button type="button" class="segment-btn" data-actor-mode="chase">
+                                <i data-lucide="zap"></i> Quem acertou
+                            </button>
+                        </div>
+                        <p class="mode-desc" id="actorModeDesc">Cada pessoa vai uma vez, em ordem, até todo mundo ter ido.</p>
                     </div>
 
                     <div id="individualSetup" class="form-group">
@@ -120,6 +133,7 @@
                             <button type="button" class="chip-btn" data-value="30">30 seg</button>
                             <button type="button" class="chip-btn active" data-value="45">45 seg</button>
                             <button type="button" class="chip-btn" data-value="60">60 seg</button>
+                            <button type="button" class="chip-btn" data-value="0">∞</button>
                         </div>
                     </div>
 
@@ -133,6 +147,8 @@
                             <button type="button" class="theme-toggle" data-theme="comidas">Comidas</button>
                             <button type="button" class="theme-toggle" data-theme="filmes">Filmes &amp; Séries</button>
                             <button type="button" class="theme-toggle" data-theme="marvelDC">Marvel &amp; DC</button>
+                            <button type="button" class="theme-toggle" data-theme="disney">Disney</button>
+                            <button type="button" class="theme-toggle" data-theme="teatro">Teatro Musical</button>
                         </div>
                     </div>
 
@@ -149,7 +165,7 @@
         <!-- ================= FASE 2: REVELAÇÃO DO JOGADOR ================= -->
         <section id="revealScreen" class="screen-wrap screen-wrap-game hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-exit-game aria-label="Voltar à configuração">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -174,10 +190,17 @@
                         <button type="button" class="word-choice" data-index="0">
                             <span class="word-choice-category">Categoria</span>
                             <span class="word-choice-text">PALAVRA</span>
+                            <span class="word-choice-subtitle hidden"></span>
                         </button>
                         <button type="button" class="word-choice" data-index="1">
                             <span class="word-choice-category">Categoria</span>
                             <span class="word-choice-text">PALAVRA</span>
+                            <span class="word-choice-subtitle hidden"></span>
+                        </button>
+                        <button type="button" class="word-choice" data-index="2">
+                            <span class="word-choice-category">Categoria</span>
+                            <span class="word-choice-text">PALAVRA</span>
+                            <span class="word-choice-subtitle hidden"></span>
                         </button>
                     </div>
 
@@ -198,10 +221,43 @@
         </section>
 
 
+        <!-- ================= FASE 2.5: ESCONDER E INICIAR ================= -->
+        <section id="hideScreen" class="screen-wrap screen-wrap-game hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-game aria-label="Voltar à configuração">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="round-badge">Palavra escolhida</div>
+                <h2 class="display-title">Passe o celular</h2>
+                <p class="subtitle" id="hideSub">Para alguém iniciar o timer</p>
+
+                <div class="hide-instruction">
+                    <p id="hideInstructionText">
+                        Sua palavra foi escolhida. Entregue o celular para <strong>outra pessoa</strong> — ela vai iniciar o timer quando você estiver pronto.
+                    </p>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block btn-start" id="hideStartBtn">
+                    <i data-lucide="play"></i> Iniciar Mímica
+                </button>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+
         <!-- ================= FASE 3: PARTIDA E CRONÔMETRO ================= -->
         <section id="actionScreen" class="screen-wrap screen-wrap-game hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-exit-game aria-label="Voltar à configuração">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -238,7 +294,7 @@
         <!-- ================= FASE 4: SELEÇÃO DE QUEM DESCOBRIU (GERAL) ================= -->
         <section id="guesserScreen" class="screen-wrap screen-wrap-game hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-exit-game aria-label="Voltar à configuração">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -265,7 +321,7 @@
         <!-- ================= FASE 5: VENCEU ================= -->
         <section id="winnerScreen" class="screen-wrap hidden">
             <div class="top-bar">
-                <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
+                <button class="icon-button exit-btn" data-exit-game aria-label="Voltar à configuração">
                     <i data-lucide="arrow-left"></i>
                 </button>
                 <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
@@ -316,14 +372,14 @@
         </div>
     </div>
 
-    <!-- Modal de confirmação para sair -->
+    <!-- Modal de confirmação para sair (só na config) -->
     <div class="modal-overlay hidden" id="exitModal">
         <div class="modal-card">
-            <h3>Cancelar Partida?</h3>
-            <p>Se voltar à Rally, a partida atual será cancelada.</p>
+            <h3>Voltar à Rally?</h3>
+            <p>Se voltar à Rally, a configuração atual será descartada.</p>
             <div class="modal-buttons">
-                <button class="btn btn-secondary" id="cancelExitBtn">Continuar</button>
-                <button class="btn btn-danger" id="confirmExitBtn">Sair da Partida</button>
+                <button class="btn btn-secondary" id="cancelExitBtn">Continuar aqui</button>
+                <button class="btn btn-danger" id="confirmExitBtn">Voltar à Rally</button>
             </div>
         </div>
     </div>
@@ -334,7 +390,6 @@
         <button class="ad-modal-close" id="adModalClose" aria-label="Fechar">✕</button>
         <h3 class="ad-modal-title" id="adModalTitle">Apoie ou anuncie aqui</h3>
 
-        <!-- Abas -->
         <div class="ad-tabs" role="tablist">
             <button type="button" class="ad-tab active" data-ad-tab="advertise" role="tab" aria-selected="true">
                 Anuncie aqui
@@ -344,7 +399,6 @@
             </button>
         </div>
 
-        <!-- Aba: Anuncie -->
         <div class="ad-tab-panel" data-ad-panel="advertise">
             <p class="ad-modal-desc">
                 Quer divulgar sua marca para quem joga com os amigos?
@@ -359,7 +413,6 @@
             <p class="ad-copied-msg" id="adCopiedMsg">E-mail copiado!</p>
         </div>
 
-        <!-- Aba: Apoie -->
         <div class="ad-tab-panel hidden" data-ad-panel="support">
             <p class="ad-modal-desc ad-modal-desc-left">
                 O Rally é um projeto independente, feito por mim, para que todo mundo possa se divertir com os amigos de forma gratuita. Não pretendo cobrar pelo acesso, mas manter tudo funcionando e trazer novidades exige tempo e recursos.
@@ -375,7 +428,7 @@
             <div class="ad-email-box">
                 <span class="ad-email-text" id="adPixText">contato.rallybr@gmail.com</span>
                 <button type="button" class="ad-copy-btn" id="adCopyPixBtn" aria-label="Copiar chave Pix">
-                    Copiar
+                    Copiar chave
                 </button>
             </div>
             <p class="ad-copied-msg" id="adCopiedPixMsg">Chave Pix copiada!</p>

@@ -1,5 +1,5 @@
 // Rally - Lobby de Party Games
-// Versão 3.0
+// Versão 4.0
 
 // ============================================================
 // FIREBASE (para envio de feedback)
@@ -43,12 +43,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     // ★ VERSÃO DO SITE — atualize esta string a cada deploy ★
     // ============================================================
-    const SITE_VERSION = 'v0.3.0';
+    const SITE_VERSION = 'v0.4.0';
 
     // ============================================================
     // ★ DEVLOG — últimas atualizações (mais recente no topo) ★
     // ============================================================
     const DEVLOG = [
+        {
+            version: 'v0.4.0',
+            date: '30/11/2026',
+            items: [
+                'Mímica: novos temas "Disney" e "Teatro Musical". Novo modo "Quem acertou, faz a mímica". Agora com 3 opções de palavra na hora de fazer a mímica e opção de tempo ilimitado.',
+                'Impostor: novos temas "Disney" e "Teatro Musical". No modo "Sem dica", o impostor agora recebe apenas o tema do jogo (Objetos, Profissões, Marvel & DC, etc.).',
+                'Quem é meu par?: novos temas "Disney" e "Teatro Musical". Novo modo "Infiltrado". No modo "Sem dica", o impostor agora recebe apenas o tema do jogo. Modo Online ativo (em testes).',
+                'Atualizações gerais em todos os jogos para qualidade de vida.'
+            ]
+        },
         {
             version: 'v0.3.0',
             date: '18/11/2026',
@@ -244,10 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bg: 'linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%)',
             players: '2+ jogadores',
             device: 'Juntos',
-            description: 'Um tempo entre 0 e 12 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!',
-            updates: [
-                'Novo modo "Impostor".'
-            ]
+            description: 'Um tempo entre 0 e 12 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!'
         },
         '/jogos/corescomdicas/corescomdicas.html': {
             title: 'Cores com Dicas',
@@ -265,8 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
             device: 'Juntos ou Online',
             description: 'Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!',
             updates: [
-                'Novo modo "Infiltrado".',
-                'Modo Online criado e já disponível.'
+                'Novos temas "Disney" e "Teatro Musical".',
+                'No modo "Sem dica", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc.'
             ]
         },
         '/jogos/mimica/mimica.html': {
@@ -277,7 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
             device: 'Juntos',
             description: 'Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!',
             updates: [
-                'Novo tema "Marvel & DC".'
+                'Novos temas "Disney" e "Teatro Musical".',
+                'Novo modo "Quem acertou, faz a mímica".',
+                'Agora com 3 opções de palavra na hora de fazer a mímica.',
+                'Nova opção de tempo ilimitado.'
             ]
         },
         '/jogos/eununca/eununca.html': {
@@ -294,11 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bg: 'linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%)',
             players: '2 à 10 jogadores',
             device: 'Juntos ou Online',
-            description: 'Dê pistas para sua equipe encontrar as palavras secretas no tabuleiro, mas cuidado para não ajudar o time adversário!',
-            updates: [
-                'Novos modos "Dupla" e "Trio", para 2 ou 3 jogadores respectivamente.',
-                'Modo Online criado e já disponível.'
-            ]
+            description: 'Dê pistas para sua equipe encontrar as palavras secretas no tabuleiro, mas cuidado para não ajudar o time adversário!'
         },
         '/jogos/cidadedorme/cidadedorme.html': {
             title: 'Cidade Dorme',
@@ -321,8 +327,14 @@ document.addEventListener('DOMContentLoaded', () => {
             icon: 'users',
             bg: 'linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)',
             players: '5+ jogadores',
-            device: 'Juntos',
-            description: 'Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!'
+            device: 'Juntos ou Online',
+            description: 'Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!',
+            updates: [
+                'Novos temas "Disney" e "Teatro Musical".',
+                'Novo modo "Infiltrado".',
+                'No modo "Sem dica", o impostor agora recebe apenas o tema do jogo.',
+                'Modo Online ativo (em testes).'
+            ]
         }
     };
 
@@ -386,6 +398,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const bg = card.dataset.bg || info.bg;
 
+        // Se o device tem "Juntos ou Online", separa em 2 badges
+        const deviceParts = (info.device || '').split(' ou ').map(s => s.trim()).filter(Boolean);
+        const deviceBadgesHtml = deviceParts
+            .map(d => `<span class="detail-badge">
+                <i data-lucide="smartphone" class="detail-icon"></i>${d}
+            </span>`)
+            .join('');
+
         const updatesHtml = info.updates && info.updates.length
             ? `
                 <div class="card-updates">
@@ -406,17 +426,21 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <h2 class="card-title">${info.title}</h2>
             <div class="modal-details">
-                <div class="detail-item">
-                    <i data-lucide="users" class="detail-icon"></i>
-                    <span>${info.players}</span>
+                <button class="play-button" id="modalPlayButton">Jogar</button>
+
+                <hr class="details-divider">
+
+                <div class="details-badges">
+                    <span class="detail-badge">
+                        <i data-lucide="users" class="detail-icon"></i>${info.players}
+                    </span>
+                    ${deviceBadgesHtml}
                 </div>
-                <div class="detail-item">
-                    <i data-lucide="smartphone" class="detail-icon"></i>
-                    <span>${info.device}</span>
-                </div>
+
+                <hr class="details-divider">
+
                 <p class="card-description">${info.description}</p>
                 ${updatesHtml}
-                <button class="play-button" id="modalPlayButton">Jogar</button>
             </div>
         `;
 

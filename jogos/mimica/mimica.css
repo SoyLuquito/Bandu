@@ -1112,3 +1112,88 @@ body::after {
         height: 40px;
     }
 }
+
+/* ===== Novos estilos: modo "Quem acertou", palavra com subtitle, tela de esconder ===== */
+
+.mode-desc {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    line-height: 1.45;
+    text-align: center;
+    padding: 0 0.25rem;
+    min-height: 1.1rem;
+}
+
+/* 3 opções de palavras — grid fica mais compacto */
+.word-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.word-choice {
+    min-height: 88px;
+    padding: 0.9rem 0.9rem;
+    gap: 0.25rem;
+}
+
+.word-choice-text {
+    font-size: 1.15rem;
+}
+
+.word-choice-subtitle {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.1rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.word-choice-subtitle.hidden {
+    display: none;
+}
+
+.timer-display.infinite {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--texto-suave);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    animation: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 5rem;
+    padding: 0 0.5rem;
+    line-height: 1.3;
+}
+
+/* Tela de esconder palavra / iniciar */
+.hide-instruction {
+    background: var(--bege-escuro);
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    text-align: center;
+    line-height: 1.55;
+    font-size: 0.92rem;
+    color: var(--texto);
+    border: 2px dashed #E0D8C8;
+}
+
+.hide-instruction strong {
+    font-weight: 800;
+}
+
+/* Ajuste do grid de temas para 3 colunas (agora tem mais temas) */
+.theme-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 380px) {
+    .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

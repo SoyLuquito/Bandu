@@ -696,36 +696,16 @@ body::after {
     padding: 1rem 1.25rem 0.5rem;
 }
 
+/* ===== Modal-details: botão visível, divisórias pontilhadas e badges ===== */
 .modal-details {
-    padding: 0.5rem 1.25rem 1.5rem;
-}
-
-.modal-details .detail-item {
+    padding: 0 1.25rem 1.5rem;
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    color: #6B5F5F;
-    margin-bottom: 0.5rem;
-    font-weight: 400;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
 }
 
-.modal-details .detail-icon {
-    width: 16px;
-    height: 16px;
-    color: #6B5F5F;
-    flex-shrink: 0;
-    stroke-width: 2;
-}
-
-.modal-details .card-description {
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: #5A5050;
-    margin: 1rem 0 1.25rem;
-    font-weight: 400;
-}
-
+/* Botão jogar — primeiro elemento, perto do título */
 .modal-details .play-button {
     width: 100%;
     padding: 0.9rem;
@@ -739,6 +719,7 @@ body::after {
     cursor: pointer;
     transition: background 0.2s ease, transform 0.15s ease;
     letter-spacing: 0.03em;
+    margin: 0;
 }
 
 .modal-details .play-button:hover {
@@ -747,6 +728,64 @@ body::after {
 
 .modal-details .play-button:active {
     transform: scale(0.97);
+}
+
+/* Divisórias pontilhadas entre seções */
+.details-divider {
+    border: none;
+    border-top: 2px dotted var(--bege-escuro);
+    margin: 0;
+    height: 0;
+    width: 100%;
+}
+
+/* Badges de características — centralizadas */
+.details-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.detail-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--bege);
+    border: 2px solid var(--bege-escuro);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--texto);
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.detail-badge .detail-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--texto-suave);
+    flex-shrink: 0;
+    stroke-width: 2.2;
+}
+
+/* Descrição */
+.modal-details .card-description {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #5A5050;
+    margin: 0;
+    font-weight: 400;
+    text-align: left;
+}
+
+/* Bloco "O que mudou" */
+.modal-details .card-updates {
+    margin: 0;
 }
 
 /* ===== Modal "Apoie ou anuncie aqui" ===== */
@@ -1558,4 +1597,20 @@ body::after {
     src: url('fonts/FuturaDisplay.ttf') format('truetype');
     font-weight: 900; /* ou o peso que você for usar */
     font-style: normal;
+}
+
+.modal-details .play-button {
+    width: 100%;
+    padding: 0.9rem;
+    border: none;
+    border-radius: 14px;
+    background: var(--texto);
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+    letter-spacing: 0.03em;
+    margin-top: 0.5rem;    /* ← adicionar esta linha */
 }

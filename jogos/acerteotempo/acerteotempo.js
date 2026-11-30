@@ -1008,11 +1008,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ============================================================
-    // SAIR
+    // SAIR / VOLTAR
     // ============================================================
     const exitModal = document.getElementById('exitModal');
     document.querySelectorAll('[data-exit-btn]').forEach(btn => {
-        btn.addEventListener('click', () => { exitModal.classList.remove('hidden'); });
+        btn.addEventListener('click', () => {
+            // Se estiver na tela de config → confirma saída pra Rally
+            // Se estiver em qualquer tela de jogo → volta pra config
+            const isConfigVisible = !screens.config.classList.contains('hidden');
+            if (isConfigVisible) {
+                exitModal.classList.remove('hidden');
+            } else {
+                showScreen('config');
+            }
+        });
     });
     document.getElementById('cancelExitBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');

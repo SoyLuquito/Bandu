@@ -865,10 +865,13 @@ body::after {
     background: var(--texto);
     color: #FFFFFF;
     transform: rotateY(180deg);
+    border: 3px solid transparent;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card-back.is-impostor {
-    background: linear-gradient(135deg, #FA5252 0%, #C92A2A 100%);
+    border-color: var(--vermelho-falha);
+    box-shadow: 0 0 0 3px rgba(250, 82, 82, 0.22), 0 4px 16px var(--sombra);
 }
 
 .card-back-label {

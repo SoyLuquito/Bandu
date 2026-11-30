@@ -377,8 +377,13 @@ body::after {
 .card-back {
     background: var(--texto); color: #FFFFFF;
     transform: rotateY(180deg);
+    border: 3px solid transparent;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.card-back.is-impostor { background: linear-gradient(135deg, #FA5252 0%, #C92A2A 100%); }
+.card-back.is-impostor {
+    border: 3px solid #FA5252;
+    box-shadow: 0 0 0 3px rgba(250, 82, 82, 0.22), 0 4px 16px var(--sombra);
+}
 .card-back-label {
     font-size: 0.7rem; text-transform: uppercase;
     letter-spacing: 0.15em; color: rgba(255,255,255,0.75);
