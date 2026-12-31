@@ -34,7 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Impostor, Quem é meu par? e Mímica: personagem agora mostra a obra como tag embaixo do nome (ex.: Simba / O Rei Leão).',
                 'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".',
                 'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
-                'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.'
+                'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.',
+                'Stop no celular: sala online estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
             ]
         },
         {
@@ -211,13 +212,17 @@ document.addEventListener('DOMContentLoaded', () => {
             "url": "/jogos/stop/stop.html",
             "search": "stop",
             "playersMin": 2,
-            "modes": "shared",
+            "modes": "shared each",
+            "updated": true,
             "title": "Stop",
             "icon": "hand",
             "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
             "players": "2+ jogadores",
-            "device": "Juntos",
-            "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Neste modo, o celular só faz o sorteio das letras."
+            "device": "Juntos ou Online",
+            "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Jogue no papel ou no celular, cada um no seu, com avaliação das respostas e pontuação.",
+            "updates": [
+                "Novo modo No celular: sala online com temas editáveis, avaliação das respostas e ranking."
+            ]
         },
         {
             "url": "/jogos/acerteotempo/acerteotempo.html",

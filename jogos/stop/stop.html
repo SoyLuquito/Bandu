@@ -46,8 +46,9 @@
                         encerra a rodada!
                     </p>
                     <p class="panel-desc">
-                        Neste modo, o celular só faz o <strong>sorteio das letras</strong> —
-                        quem vai preencher as categorias usa papel e caneta.
+                        No <strong>papel</strong>, o celular só sorteia as letras.
+                        No <strong>celular</strong>, cada um joga do seu aparelho em uma sala online,
+                        escrevendo e avaliando as respostas por aqui mesmo.
                     </p>
                 </div>
 
@@ -173,21 +174,210 @@
             </div>
         </section>
 
-    </main>
 
-    <!-- Modal "Em breve" (modo No celular) -->
-    <div class="modal-overlay hidden" id="comingSoonModal">
-        <div class="modal-card">
-            <div class="modal-icon" style="background: #FFF3CD; color: #B6A300;">
-                <i data-lucide="construction"></i>
+        <!-- ================= ONLINE: MENU ================= -->
+        <section id="onlineMenuScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-back-home aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
             </div>
-            <h3>Em breve!</h3>
-            <p>O modo <strong>No celular</strong> estará disponível em breve. Por enquanto, jogue no modo <strong>No papel</strong>.</p>
-            <div class="modal-buttons">
-                <button class="btn btn-primary" id="comingSoonCloseBtn">Entendi</button>
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>No celular</h1>
+                    <p>Crie ou entre em uma sala</p>
+                </header>
+                <div class="panel-divider"></div>
+                <div class="home-actions">
+                    <button type="button" class="btn btn-primary btn-block" id="createRoomBtn">
+                        <i data-lucide="plus-circle"></i> Criar Sala
+                    </button>
+                    <div class="join-box">
+                        <input type="text" id="joinCodeInput" class="code-input" placeholder="CÓDIGO" maxlength="6" autocomplete="off" spellcheck="false">
+                        <button type="button" class="btn btn-secondary" id="joinRoomBtn">
+                            <i data-lucide="log-in"></i> Entrar
+                        </button>
+                    </div>
+                    <p class="home-hint">Crie uma sala e mande o código pros amigos.</p>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- ================= ONLINE: LOBBY + CONFIG ================= -->
+        <section id="lobbyScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn aria-label="Sair da sala">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Sala</h1>
+                    <p>Configure, marquem pronto e comecem</p>
+                </header>
+                <div class="room-code-box">
+                    <span class="room-code-label">Código da sala</span>
+                    <span class="room-code" id="roomCodeDisplay">••••••</span>
+                    <button type="button" class="icon-button room-code-eye" id="toggleCodeBtn" aria-label="Mostrar código">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                <p class="players-header"><span>Jogadores</span><span id="lobbyPlayerCount">0 / 10</span></p>
+                <ul class="player-list" id="lobbyPlayerList"></ul>
+
+                <div class="panel-divider"></div>
+
+                <div class="config-group">
+                    <label class="config-label">Temas <span class="config-hint" id="themeCountHint">(8 a 12)</span></label>
+                    <ul class="theme-list" id="themeList"></ul>
+                    <div class="input-with-button" id="addThemeRow">
+                        <input type="text" id="newThemeInput" class="text-input" placeholder="Novo tema..." maxlength="30" autocomplete="off">
+                        <button type="button" class="btn btn-secondary" id="addThemeBtn">Adicionar</button>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label class="config-label">Letras desativadas</label>
+                    <p class="config-hint">Toque nas letras que NÃO quer sortear</p>
+                    <div class="letters-grid letters-grid-small" id="onlineLettersGrid"></div>
+                </div>
+
+                <div class="config-group">
+                    <label class="config-label">Rodadas</label>
+                    <div class="chip-group" id="roundsGroup">
+                        <button type="button" class="chip-btn" data-value="3">3</button>
+                        <button type="button" class="chip-btn" data-value="5">5</button>
+                        <button type="button" class="chip-btn" data-value="7">7</button>
+                        <button type="button" class="chip-btn" data-value="10">10</button>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label class="config-label">Tempo da partida</label>
+                    <div class="chip-group" id="speedGroup">
+                        <button type="button" class="chip-btn" data-value="90">Lento · 90s</button>
+                        <button type="button" class="chip-btn" data-value="60">Normal · 60s</button>
+                        <button type="button" class="chip-btn" data-value="30">Rápido · 30s</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary btn-block" id="readyBtn">
+                    <i data-lucide="check"></i> Estou pronto
+                </button>
+                <button type="button" class="btn btn-primary btn-block hidden" id="startOnlineBtn">
+                    <i data-lucide="play"></i> Iniciar partida
+                </button>
+                <p class="home-hint" id="lobbyHint">Aguardando todos ficarem prontos...</p>
+            </div>
+        </section>
+
+        <!-- ================= ONLINE: RODADA ================= -->
+        <section id="playScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn aria-label="Sair da sala">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+            <div class="card-panel">
+                <div class="play-head">
+                    <div class="round-badge" id="playRoundBadge">Rodada 1</div>
+                    <div class="play-letter" id="playLetter">A</div>
+                    <p class="play-status" id="playStatus">Escreva palavras com a letra!</p>
+                </div>
+                <div class="time-bar"><div class="time-bar-fill" id="timeBarFill"></div></div>
+                <p class="time-label" id="timeLabel"></p>
+                <div id="answerFields"></div>
+                <button type="button" class="btn btn-danger btn-block btn-stop-big" id="stopBtn" disabled>
+                    <i data-lucide="hand"></i> STOP!
+                </button>
+                <p class="home-hint" id="stopHint">Preencha todos os temas para poder pedir STOP.</p>
+            </div>
+        </section>
+
+        <!-- ================= ONLINE: AVALIAÇÃO ================= -->
+        <section id="evalScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn aria-label="Sair da sala">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1 id="evalThemeTitle">Tema</h1>
+                    <p id="evalSubtitle">Toque nas palavras que NÃO são válidas</p>
+                </header>
+                <div class="panel-divider"></div>
+                <ul class="eval-list" id="evalList"></ul>
+                <button type="button" class="btn btn-primary btn-block" id="evalSubmitBtn">
+                    <i data-lucide="check"></i> Avaliar
+                </button>
+                <p class="home-hint" id="evalHint"></p>
+            </div>
+        </section>
+
+        <!-- ================= ONLINE: RESULTADO DA RODADA ================= -->
+        <section id="roundResultScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn aria-label="Sair da sala">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1 id="roundResultTitle">Rodada 1</h1>
+                    <p>Pontos ganhos nesta rodada</p>
+                </header>
+                <div class="panel-divider"></div>
+                <ul class="rank-list" id="roundRankList"></ul>
+                <button type="button" class="btn btn-secondary btn-block" id="showTotalBtn">
+                    <i data-lucide="trophy"></i> Ver pontuação geral
+                </button>
+                <button type="button" class="btn btn-primary btn-block hidden" id="nextRoundBtn">
+                    <i data-lucide="play"></i> Próxima rodada
+                </button>
+                <p class="home-hint" id="roundResultHint"></p>
+            </div>
+        </section>
+
+        <!-- ================= ONLINE: FIM DE JOGO ================= -->
+        <section id="finalScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn aria-label="Sair da sala">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+            <div class="card-panel">
+                <div class="result-icon"><i data-lucide="trophy"></i></div>
+                <h2 class="display-title">Fim de jogo!</h2>
+                <p class="subtitle">Pontuação total</p>
+                <div class="podium" id="podium"></div>
+                <ul class="rank-list" id="finalRankList"></ul>
+                <button type="button" class="btn btn-primary btn-block hidden" id="backToLobbyBtn">
+                    <i data-lucide="settings"></i> Voltar às configurações
+                </button>
+                <p class="home-hint" id="finalHint"></p>
+            </div>
+        </section>
+
+    </main>
 
     <!-- Modal de confirmação para sair -->
     <div class="modal-overlay hidden" id="exitModal">
@@ -201,6 +391,34 @@
         </div>
     </div>
 
+
+
+    <!-- Modal do nome (online) -->
+    <div class="modal-overlay hidden" id="nameModal">
+        <div class="modal-card">
+            <h3>Qual é o seu nome?</h3>
+            <input type="text" id="nameInput" class="text-input" placeholder="Seu nome" maxlength="15" autocomplete="off">
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelNameBtn">Cancelar</button>
+                <button class="btn btn-primary" id="confirmNameBtn">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pontuação geral -->
+    <div class="modal-overlay hidden" id="totalModal">
+        <div class="modal-card">
+            <h3>Pontuação geral</h3>
+            <ul class="rank-list" id="totalRankList"></ul>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="closeTotalBtn">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-card"><p id="loadingText">Carregando...</p></div>
+    </div>
 
     <script type="module" src="stop.js"></script>
 </body>
