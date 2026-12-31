@@ -501,12 +501,22 @@ document.addEventListener('DOMContentLoaded', () => {
         renderLobbyCode();
     });
     function renderLobbyCode() {
-        document.getElementById('roomCodeDisplay').textContent =
-            online.codeVisible ? (online.roomCode || '••••••') : '••••••';
+        const display = document.getElementById('roomCodeDisplay');
+        display.textContent = online.roomCode || '------';
+        display.classList.toggle('masked', !online.codeVisible);
         document.getElementById('toggleCodeBtn').innerHTML =
             `<i data-lucide="${online.codeVisible ? 'eye-off' : 'eye'}"></i>`;
         refreshIcons();
     }
+
+    document.querySelectorAll('[data-collapse]').forEach(head => {
+        head.addEventListener('click', () => {
+            const body = document.getElementById(head.dataset.collapse);
+            const open = body.classList.toggle('hidden') === false;
+            head.setAttribute('aria-expanded', String(open));
+            head.classList.toggle('open', open);
+        });
+    });
 
     async function updateConfig(patch) {
         if (!online.isHost || !online.roomRef) return;
@@ -607,6 +617,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.getElementById('addThemeRow').classList.toggle('hidden', !host);
 
+        document.getElementById('lettersHint').textContent =
+            cfg.letrasDesativadas.length
+                ? `(${cfg.letrasDesativadas.length} desativada${cfg.letrasDesativadas.length > 1 ? 's' : ''})`
+                : '(todas ativas)';
         const grid = document.getElementById('onlineLettersGrid');
         grid.innerHTML = '';
         ALPHABET.forEach(letter => {

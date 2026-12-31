@@ -219,34 +219,18 @@
             <div class="card-panel">
                 <header class="panel-header">
                     <h1>Sala</h1>
-                    <p>Configure, marquem pronto e comecem</p>
+                    <div class="room-code-wrapper">
+                        <p class="room-code-display masked" id="roomCodeDisplay">------</p>
+                        <button type="button" class="room-code-toggle" id="toggleCodeBtn" aria-label="Mostrar código">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
                 </header>
-                <div class="room-code-box">
-                    <span class="room-code-label">Código da sala</span>
-                    <span class="room-code" id="roomCodeDisplay">••••••</span>
-                    <button type="button" class="icon-button room-code-eye" id="toggleCodeBtn" aria-label="Mostrar código">
-                        <i data-lucide="eye"></i>
-                    </button>
-                </div>
+
                 <p class="players-header"><span>Jogadores</span><span id="lobbyPlayerCount">0 / 10</span></p>
                 <ul class="player-list" id="lobbyPlayerList"></ul>
 
                 <div class="panel-divider"></div>
-
-                <div class="config-group">
-                    <label class="config-label">Temas <span class="config-hint" id="themeCountHint">(8 a 12)</span></label>
-                    <ul class="theme-list" id="themeList"></ul>
-                    <div class="input-with-button" id="addThemeRow">
-                        <input type="text" id="newThemeInput" class="text-input" placeholder="Novo tema..." maxlength="30" autocomplete="off">
-                        <button type="button" class="btn btn-secondary" id="addThemeBtn">Adicionar</button>
-                    </div>
-                </div>
-
-                <div class="config-group">
-                    <label class="config-label">Letras desativadas</label>
-                    <p class="config-hint">Toque nas letras que NÃO quer sortear</p>
-                    <div class="letters-grid letters-grid-small" id="onlineLettersGrid"></div>
-                </div>
 
                 <div class="config-group">
                     <label class="config-label">Rodadas</label>
@@ -264,6 +248,31 @@
                         <button type="button" class="chip-btn" data-value="90">Lento · 90s</button>
                         <button type="button" class="chip-btn" data-value="60">Normal · 60s</button>
                         <button type="button" class="chip-btn" data-value="30">Rápido · 30s</button>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <button type="button" class="collapse-head" data-collapse="themesBody" aria-expanded="false">
+                        <span class="config-label">Temas <span class="config-hint" id="themeCountHint">(8 a 12)</span></span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="collapse-body hidden" id="themesBody">
+                        <ul class="theme-list" id="themeList"></ul>
+                        <div class="input-with-button" id="addThemeRow">
+                            <input type="text" id="newThemeInput" class="text-input" placeholder="Novo tema..." maxlength="30" autocomplete="off">
+                            <button type="button" class="btn btn-secondary" id="addThemeBtn">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <button type="button" class="collapse-head" data-collapse="lettersBody" aria-expanded="false">
+                        <span class="config-label">Letras <span class="config-hint" id="lettersHint"></span></span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="collapse-body hidden" id="lettersBody">
+                        <p class="config-hint">Toque nas letras que NÃO quer sortear</p>
+                        <div class="letters-grid letters-grid-small" id="onlineLettersGrid"></div>
                     </div>
                 </div>
 

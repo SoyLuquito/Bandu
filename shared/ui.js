@@ -29,13 +29,17 @@ export function shuffle(arr) {
 // Alterna as telas (screen-wrap) de um jogo. `onShow` roda depois da troca,
 // para o jogo ajustar o que depende da tela (ex.: botão de placar da Mímica).
 export function createScreenSwitcher(screens, { scroll = false, onShow = null } = {}) {
+    let current = null;
     return function showScreen(key) {
         Object.keys(screens).forEach(k => {
             if (k === key) screens[k].classList.remove('hidden');
             else screens[k].classList.add('hidden');
         });
         if (onShow) onShow(key);
-        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        // So rola pra cima quando a tela realmente muda — re-render da
+        // mesma tela (ex.: sala online atualizando) mantem a posicao.
+        if (scroll && key !== current) window.scrollTo({ top: 0, behavior: 'smooth' });
+        current = key;
     };
 }
 
