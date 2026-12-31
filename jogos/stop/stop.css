@@ -535,3 +535,37 @@ body {
     background: #FFE3E3; color: #C92A2A;
     border-radius: 999px; padding: 0.5rem 1rem;
 }
+
+/* Codigo da sala igual aos outros jogos (blur + olho) */
+.room-code-wrapper {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.4rem; margin-top: 0.25rem;
+}
+.room-code-display {
+    font-weight: 900; font-size: 1.5rem !important;
+    letter-spacing: 0.2em; color: var(--texto) !important;
+    transition: filter 0.2s ease;
+}
+.room-code-display.masked { filter: blur(7px); user-select: none; pointer-events: none; }
+.room-code-toggle {
+    width: 34px; height: 34px; border: none;
+    background: var(--bege-escuro); border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--texto-suave); flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.room-code-toggle:hover { background: #E4DFD4; color: var(--texto); }
+.room-code-toggle:active { transform: scale(0.9); }
+.room-code-toggle svg { width: 18px; height: 18px; }
+
+/* Abas expansiveis (temas e letras) */
+.collapse-head {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; background: var(--bege); border: none; cursor: pointer;
+    border-radius: 14px; padding: 0.8rem 1rem; font-family: inherit;
+    color: var(--texto-suave);
+}
+.collapse-head svg { width: 18px; height: 18px; transition: transform 0.2s ease; }
+.collapse-head.open svg { transform: rotate(180deg); }
+.collapse-body { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.2rem; }
+.collapse-body.hidden { display: none; }
