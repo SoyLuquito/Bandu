@@ -1,6 +1,6 @@
 // Rally - Stop (Party Game)
 
-import { escapeHtml, refreshIcons, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, showAlert, showConfirm } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, showAlert, showConfirm } from '../../shared/ui.js';
 import { loadFirebase, signInAnon } from '../../shared/firebase.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     // MODO NO CELULAR (ONLINE)
     // ============================================================
-    const DEFAULT_THEMES = ['Nome', 'Cor', 'Animal', 'Comida', 'Marca', 'Objeto', 'CEP (Cidade, estado ou país)', 'FDS (Filme, desenho ou série)', 'Parte do corpo'];
+    const DEFAULT_THEMES = ['Nome', 'Cor', 'Animal', 'Comida', 'Marca', 'Objeto', 'CEP (Cidade, estado ou país)', 'FDS (Filme, desenho ou série)', 'Parte do corpo', 'Famoso'];
     const MAX_ONLINE_PLAYERS = 10;
     const GRACE_SECONDS = 30;
 
@@ -579,6 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const letra = active[Math.floor(Math.random() * active.length)];
         return {
             rodada,
+            temas: shuffle(data.config.temas),
             letra,
             letrasUsadas: [...letrasUsadas, letra],
             inicioEm: Date.now(),
@@ -676,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (online.renderKey !== key) {
             online.renderKey = key;
             const mine = (jogo.respostas && jogo.respostas[online.uid]) || {};
-            document.getElementById('answerFields').innerHTML = data.config.temas.map((tema, i) => `
+            document.getElementById('answerFields').innerHTML = (jogo.temas || data.config.temas).map((tema, i) => `
                 <div class="answer-field">
                     <label for="answer-${i}">${escapeHtml(tema)}</label>
                     <input type="text" id="answer-${i}" class="text-input answer-input" data-tema="${i}"
@@ -717,7 +718,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function updateStopButton(data) {
         const answers = currentAnswers();
-        const allFilled = data.config.temas.every((_, i) => (answers[i] || '').length > 0);
+        const allFilled = (data.jogo.temas || data.config.temas).every((_, i) => (answers[i] || '').length > 0);
         const btn = document.getElementById('stopBtn');
         btn.disabled = !(allFilled && graceOver(data));
         document.getElementById('stopHint').textContent = !graceOver(data)
@@ -789,14 +790,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderEval(data) {
         const jogo = data.jogo;
         const temaIdx = jogo.temaAvaliacao;
-        const tema = data.config.temas[temaIdx];
+        const tema = (jogo.temas || data.config.temas)[temaIdx];
         const stopper = jogo.stopPor ? data.jogadores[jogo.stopPor] : null;
         document.getElementById('evalStopBanner').textContent = stopper
             ? `🛑 ${stopper.nome} pediu STOP!`
             : '⏰ Tempo esgotado — STOP automático!';
         document.getElementById('evalThemeTitle').textContent = tema;
         document.getElementById('evalSubtitle').textContent =
-            `Letra ${jogo.letra} · tema ${temaIdx + 1} de ${data.config.temas.length} · toque nas palavras que NÃO são válidas`;
+            `Letra ${jogo.letra} · tema ${temaIdx + 1} de ${(jogo.temas || data.config.temas).length} · toque nas palavras que NÃO são válidas`;
 
         const key = `eval-${jogo.rodada}-${temaIdx}`;
         const voted = jogo.votos && jogo.votos[online.uid] !== undefined;
@@ -988,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const points = scoreTheme(data, temaIdx);
         const pontosTema = { ...(data.jogo.pontosTema || {}), [temaIdx]: points };
         try {
-            if (temaIdx + 1 < data.config.temas.length) {
+            if (temaIdx + 1 < (data.jogo.temas || data.config.temas).length) {
                 await updateDoc(online.roomRef, {
                     'jogo.pontosTema': pontosTema,
                     'jogo.temaAvaliacao': temaIdx + 1,
