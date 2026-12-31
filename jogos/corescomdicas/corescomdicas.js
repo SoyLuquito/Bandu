@@ -153,6 +153,18 @@ document.getElementById('passBtn').addEventListener('click', () => {
     if (passAction) passAction();
 });
 
+// Rótulo do pino: letras suficientes para diferenciar quem tem a mesma inicial
+function markerLabel(playerIdx) {
+    const name = state.players[playerIdx].name;
+    for (let len = 1; len <= name.length; len++) {
+        const prefix = name.slice(0, len).toLowerCase();
+        const clash = state.players.some((p, i) =>
+            i !== playerIdx && p.name.slice(0, len).toLowerCase() === prefix);
+        if (!clash) return name.slice(0, len);
+    }
+    return name;
+}
+
 function buildBoard(el, { onTap = null, showTarget = false, showFrame = false } = {}) {
     el.innerHTML = '';
     for (let row = 0; row < ROWS; row++) {
@@ -176,7 +188,7 @@ function buildBoard(el, { onTap = null, showTarget = false, showFrame = false } 
                 wrap.className = 'cell-markers';
                 wrap.innerHTML = here.map(m => {
                     const p = state.players[m.playerIdx];
-                    return `<span class="cell-marker" style="background:${p.color}">${escapeHtml(p.name[0].toUpperCase())}</span>`;
+                    return `<span class="cell-marker" style="background:${p.color}">${escapeHtml(markerLabel(m.playerIdx))}</span>`;
                 }).join('');
                 cell.appendChild(wrap);
             }
@@ -260,13 +272,19 @@ function buildZoom(el) {
             if (d === 1) cell.classList.add('in-frame-2');
             else if (d === 2) cell.classList.add('in-frame-1');
             if (col === state.target.col && row === state.target.row) cell.classList.add('target');
+            if (d <= 2) {
+                const pts = document.createElement('span');
+                pts.className = 'cell-points';
+                pts.textContent = d === 0 ? '★3' : d === 1 ? '2' : '1';
+                cell.appendChild(pts);
+            }
             const here = state.markers.filter(m => m.col === col && m.row === row);
             if (here.length) {
                 const wrap = document.createElement('div');
                 wrap.className = 'cell-markers';
                 wrap.innerHTML = here.map(m => {
                     const pl = state.players[m.playerIdx];
-                    return `<span class="cell-marker" style="background:${pl.color}">${escapeHtml(pl.name[0].toUpperCase())}</span>`;
+                    return `<span class="cell-marker" style="background:${pl.color}">${escapeHtml(markerLabel(m.playerIdx))}</span>`;
                 }).join('');
                 cell.appendChild(wrap);
             }
@@ -401,6 +419,15 @@ function showFinal() {
         window.confetti({ particleCount: 140, spread: 75, origin: { y: 0.6 } });
     }
 }
+
+document.querySelectorAll('[data-exit-game]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const ok = await showConfirm('Sair da partida atual e voltar ao início do jogo?', {
+            title: 'Sair do jogo?', confirmText: 'Sair', cancelText: 'Continuar jogando', danger: true
+        });
+        if (ok) showScreen('home');
+    });
+});
 
 document.getElementById('playAgainBtn').addEventListener('click', () => showScreen('config'));
 document.getElementById('backHomeBtn').addEventListener('click', () => showScreen('home'));
