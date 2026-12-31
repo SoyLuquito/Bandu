@@ -331,7 +331,10 @@ document.addEventListener('DOMContentLoaded', () => {
             "bg": "linear-gradient(135deg, #FFB067 0%, #A8E063 100%)",
             "players": "2 a 8 jogadores",
             "device": "Juntos ou Online",
-            "description": "Dê uma dica para que sua equipe posicione o ponteiro no espectro entre dois opostos. Comunicação é tudo!"
+            "description": "Dê uma dica para que sua equipe posicione o ponteiro no espectro entre dois opostos. Comunicação é tudo!",
+            "updates": [
+                "Novo mostrador semicircular estilo Wavelength, com o leque de pontos colorido."
+            ]
         },
         {
             "url": "/jogos/meupar/meupar.html",
