@@ -1,7 +1,7 @@
 // Rally - Acerte o Tempo (Party Game)
 // Rei da Festa + Impostor, nos modos Juntos e Online
 
-import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames, showAlert } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 import { loadFirebase, signInAnon } from '../../shared/firebase.js';
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = playerInput.value.trim();
         if (!val) return;
         if (state.players.some(p => p.name.toLowerCase() === val.toLowerCase())) {
-            alert('Já tem um jogador com esse nome!');
+            showAlert('Já tem um jogador com esse nome!');
             return;
         }
         state.players.push({ name: val, score: 0 });
@@ -301,7 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = playerInputImp.value.trim();
         if (!val) return;
         if (state.players.some(p => p.name.toLowerCase() === val.toLowerCase())) {
-            alert('Já tem um jogador com esse nome!');
+            showAlert('Já tem um jogador com esse nome!');
             return;
         }
         state.players.push({ name: val, score: 0 });
@@ -365,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('startGameBtn').addEventListener('click', () => {
         if (state.mode === 'party') {
             if (state.players.length < 2) {
-                alert('Adicione pelo menos 2 jogadores!');
+                showAlert('Adicione pelo menos 2 jogadores!');
                 return;
             }
             state.players.forEach(p => p.score = 0);
@@ -373,15 +373,15 @@ document.addEventListener('DOMContentLoaded', () => {
             startRound();
         } else {
             if (state.players.length < 3) {
-                alert('Adicione pelo menos 3 jogadores!');
+                showAlert('Adicione pelo menos 3 jogadores!');
                 return;
             }
             if (state.impImpostorCount >= state.players.length) {
-                alert('O número de impostores deve ser menor que o número de jogadores!');
+                showAlert('O número de impostores deve ser menor que o número de jogadores!');
                 return;
             }
             if (state.impImpostorCount > getMaxImpostors(state.players.length)) {
-                alert('Número de impostores inválido.');
+                showAlert('Número de impostores inválido.');
                 return;
             }
             startImpostorGame();
@@ -1117,7 +1117,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.online.uid = await signInAnon();
             return true;
         } catch (e) {
-            alert('Erro de autenticação. Verifique se o login anônimo está ativado no Firebase.');
+            showAlert('Erro de autenticação. Verifique se o login anônimo está ativado no Firebase.');
             console.error(e);
             return false;
         }
@@ -1157,7 +1157,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 exists = check.exists();
                 tries++;
             }
-            if (exists) { hideLoading(); alert('Não foi possível gerar um código único.'); return; }
+            if (exists) { hideLoading(); showAlert('Não foi possível gerar um código único.'); return; }
             const roomRef = doc(db, 'acerteotempo_rooms', code);
             await setDoc(roomRef, {
                 codigo: code,
@@ -1179,14 +1179,14 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             hideLoading();
             console.error(err);
-            alert('Erro ao criar sala: ' + err.message);
+            showAlert('Erro ao criar sala: ' + err.message);
         }
     }
 
     document.getElementById('joinRoomBtn').addEventListener('click', () => {
         if (state.gameMode !== 'online') return;
         const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-        if (code.length !== ONLINE_CODE_LENGTH) { alert('Digite um código de 6 caracteres'); return; }
+        if (code.length !== ONLINE_CODE_LENGTH) { showAlert('Digite um código de 6 caracteres'); return; }
         askName(async (name) => {
             if (!name) return;
             const ok = await ensureAuth();
@@ -1202,14 +1202,14 @@ document.addEventListener('DOMContentLoaded', () => {
             state.online.playerName = name.slice(0, 15);
             const roomRef = doc(db, 'acerteotempo_rooms', code);
             const snap = await getDoc(roomRef);
-            if (!snap.exists()) { hideLoading(); alert('Sala não encontrada'); return; }
+            if (!snap.exists()) { hideLoading(); showAlert('Sala não encontrada'); return; }
             const roomData = snap.data();
-            if (roomData.status !== 'lobby') { hideLoading(); alert('A partida já começou'); return; }
+            if (roomData.status !== 'lobby') { hideLoading(); showAlert('A partida já começou'); return; }
             const players = Object.values(roomData.jogadores || {});
-            if (players.length >= ONLINE_MAX_PLAYERS) { hideLoading(); alert('Sala cheia'); return; }
+            if (players.length >= ONLINE_MAX_PLAYERS) { hideLoading(); showAlert('Sala cheia'); return; }
             const meuNome = state.online.playerName.toLowerCase();
             if (players.some(p => p.nome && p.nome.toLowerCase() === meuNome)) {
-                hideLoading(); alert('Já tem alguém com esse nome'); return;
+                hideLoading(); showAlert('Já tem alguém com esse nome'); return;
             }
             await updateDoc(roomRef, {
                 [`jogadores.${state.online.uid}`]: { nome: state.online.playerName, pronto: false }
@@ -1223,7 +1223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             hideLoading();
             console.error(err);
-            alert('Erro ao entrar: ' + err.message);
+            showAlert('Erro ao entrar: ' + err.message);
         }
     }
 
@@ -1234,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.online.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
             if (state.gameMode !== 'online') return;
             if (!snap.exists()) {
-                alert('A sala foi encerrada');
+                showAlert('A sala foi encerrada');
                 cleanupOnline();
                 showScreen('onlineMenu');
                 return;
@@ -1242,7 +1242,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.online.roomData = snap.data();
             state.online.isHost = state.online.roomData.criadorId === state.online.uid;
             if (!state.online.roomData.jogadores?.[state.online.uid]) {
-                alert('Você foi removido da sala');
+                showAlert('Você foi removido da sala');
                 cleanupOnline();
                 showScreen('onlineMenu');
                 return;

@@ -1,6 +1,6 @@
 // Rally - Mímica (Party Game)
 
-import { escapeHtml, refreshIcons, createScreenSwitcher, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, createScreenSwitcher, savedPlayerNames, rememberPlayerNames, showAlert } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 
@@ -810,7 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('randomizeTeamsBtn').addEventListener('click', () => {
         const all = [...state.teamA.players, ...state.teamB.players];
         if (all.length < 2) {
-            alert('Adicione pelo menos 2 jogadores para embaralhar!');
+            showAlert('Adicione pelo menos 2 jogadores para embaralhar!');
             return;
         }
 
@@ -832,19 +832,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // INICIAR JOGO
     document.getElementById('startGameBtn').addEventListener('click', () => {
         if (state.selectedThemes.size === 0) {
-            alert('Selecione pelo menos um tema!');
+            showAlert('Selecione pelo menos um tema!');
             return;
         }
 
         if (state.mode === 'individual') {
             if (state.players.length < 2) {
-                alert('Adicione pelo menos 2 jogadores!');
+                showAlert('Adicione pelo menos 2 jogadores!');
                 return;
             }
             state.players = state.players.map(p => typeof p === 'string' ? { name: p, score: 0 } : p);
         } else {
             if (state.teamA.players.length === 0 || state.teamB.players.length === 0) {
-                alert('Ambas as equipes precisam de pelo menos 1 jogador!');
+                showAlert('Ambas as equipes precisam de pelo menos 1 jogador!');
                 return;
             }
             state.teamA.score = 0;

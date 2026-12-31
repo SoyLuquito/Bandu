@@ -88,3 +88,76 @@ export function rememberMyName(name) {
         if (name && name.trim()) localStorage.setItem(MY_NAME_KEY, name.trim());
     } catch (e) { /* idem */ }
 }
+
+// ===== Janelas do Rally (nada de alert/confirm do navegador) =====
+let rallyDialogEl = null;
+let rallyDialogQueue = Promise.resolve();
+
+function rallyDialog({ title, message, confirmText, cancelText, danger }) {
+    return new Promise((resolve) => {
+        if (!rallyDialogEl) {
+            rallyDialogEl = document.createElement('div');
+            rallyDialogEl.className = 'rally-dialog-overlay hidden';
+            rallyDialogEl.innerHTML = `
+                <div class="rally-dialog-card" role="alertdialog" aria-modal="true">
+                    <div class="rally-dialog-icon"><i data-lucide="message-circle"></i></div>
+                    <h3 class="rally-dialog-title"></h3>
+                    <p class="rally-dialog-message"></p>
+                    <div class="rally-dialog-buttons">
+                        <button type="button" class="btn btn-secondary rally-dialog-cancel"></button>
+                        <button type="button" class="btn btn-primary rally-dialog-confirm"></button>
+                    </div>
+                </div>`;
+            document.body.appendChild(rallyDialogEl);
+        }
+        const overlay = rallyDialogEl;
+        const icon = overlay.querySelector('.rally-dialog-icon');
+        icon.innerHTML = `<i data-lucide="${cancelText ? 'help-circle' : 'message-circle'}"></i>`;
+        icon.classList.toggle('is-danger', !!danger);
+        overlay.querySelector('.rally-dialog-title').textContent = title;
+        overlay.querySelector('.rally-dialog-message').textContent = message;
+        const confirmBtn = overlay.querySelector('.rally-dialog-confirm');
+        const cancelBtn = overlay.querySelector('.rally-dialog-cancel');
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = 'btn rally-dialog-confirm ' + (danger ? 'btn-danger' : 'btn-primary');
+        cancelBtn.textContent = cancelText || '';
+        cancelBtn.classList.toggle('hidden', !cancelText);
+
+        const close = (value) => {
+            overlay.classList.add('hidden');
+            confirmBtn.onclick = null;
+            cancelBtn.onclick = null;
+            overlay.onclick = null;
+            document.removeEventListener('keydown', onKey);
+            resolve(value);
+        };
+        const onKey = (e) => {
+            if (e.key === 'Escape') close(false);
+            if (e.key === 'Enter') close(true);
+        };
+        confirmBtn.onclick = () => close(true);
+        cancelBtn.onclick = () => close(false);
+        overlay.onclick = (e) => { if (e.target === overlay) close(false); };
+        document.addEventListener('keydown', onKey);
+
+        overlay.classList.remove('hidden');
+        refreshIcons();
+        confirmBtn.focus();
+    });
+}
+
+// Aviso bonito do Rally. Nao bloqueia o codigo: quem chamou segue a vida,
+// e avisos seguidos entram na fila um atras do outro.
+export function showAlert(message, title = 'Rally') {
+    rallyDialogQueue = rallyDialogQueue.then(() =>
+        rallyDialog({ title, message: String(message), confirmText: 'Entendi', cancelText: null }));
+    return rallyDialogQueue;
+}
+
+// Confirmacao bonita do Rally: devolve Promise<boolean>.
+export function showConfirm(message, { title = 'Tem certeza?', confirmText = 'Sim', cancelText = 'Cancelar', danger = false } = {}) {
+    const result = rallyDialogQueue.then(() =>
+        rallyDialog({ title, message: String(message), confirmText, cancelText, danger }));
+    rallyDialogQueue = result.then(() => {});
+    return result;
+}

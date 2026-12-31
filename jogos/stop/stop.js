@@ -1,6 +1,6 @@
 // Rally - Stop (Party Game)
 
-import { refreshIcons, createScreenSwitcher } from '../../shared/ui.js';
+import { refreshIcons, createScreenSwitcher, showAlert } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     document.getElementById('startGameBtn').addEventListener('click', () => {
         if (state.activeLetters.size === 0) {
-            alert('Ative pelo menos uma letra para jogar!');
+            showAlert('Ative pelo menos uma letra para jogar!');
             return;
         }
         state.roundNumber = 1;

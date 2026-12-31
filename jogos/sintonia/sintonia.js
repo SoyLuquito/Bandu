@@ -1,7 +1,7 @@
 // Rally - Sintonia (Wavelength-like)
 // Modo 1 dispositivo + Modo Online (Firebase)
 
-import { escapeHtml, refreshIcons, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames, showAlert, showConfirm } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 import { loadFirebase, signInAnon } from '../../shared/firebase.js';
@@ -361,7 +361,7 @@ async function ensureAuth() {
         state.online.uid = await signInAnon();
         return true;
     } catch (e) {
-        alert('Erro de autenticação.');
+        showAlert('Erro de autenticação.');
         console.error(e);
         return false;
     }
@@ -473,7 +473,7 @@ document.getElementById('localAddPlayerBtn').addEventListener('click', () => {
     const nome = input.value.trim();
     if (!nome) return;
     if (state.local.players.some(p => p.nome.toLowerCase() === nome.toLowerCase())) {
-        alert('Já tem alguém com esse nome'); return;
+        showAlert('Já tem alguém com esse nome'); return;
     }
     if (state.local.players.length >= MAX_PLAYERS) return;
     state.local.players.push({ nome, pontos: 0 });
@@ -498,7 +498,7 @@ document.querySelectorAll('#localScoreGroup .chip-btn').forEach(btn => {
 document.getElementById('localStartBtn').addEventListener('click', () => {
     if (state.gameMode !== 'local') return;
     if (state.local.players.length < MIN_PLAYERS) {
-        alert(`Precisa de pelo menos ${MIN_PLAYERS} jogadores`); return;
+        showAlert(`Precisa de pelo menos ${MIN_PLAYERS} jogadores`); return;
     }
     state.local.masterIndex = 0;
     startLocalRound();
@@ -795,7 +795,7 @@ document.getElementById('createRoomBtn').addEventListener('click', () => {
 document.getElementById('joinRoomBtn').addEventListener('click', () => {
     if (state.gameMode !== 'online') return;
     const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-    if (code.length !== CODE_LENGTH) { alert('Digite um código de 6 caracteres'); return; }
+    if (code.length !== CODE_LENGTH) { showAlert('Digite um código de 6 caracteres'); return; }
     askName(async (name) => {
         if (!name) return;
         const ok = await ensureAuth();
@@ -817,7 +817,7 @@ async function doCreateRoom(name) {
             exists = check.exists();
             tries++;
         }
-        if (exists) { hideLoading(); alert('Não foi possível gerar um código.'); return; }
+        if (exists) { hideLoading(); showAlert('Não foi possível gerar um código.'); return; }
 
         const roomRef = doc(db, 'partidas_sintonia', code);
         await setDoc(roomRef, {
@@ -852,7 +852,7 @@ async function doCreateRoom(name) {
     } catch (err) {
         hideLoading();
         console.error(err);
-        alert('Erro ao criar sala: ' + err.message);
+        showAlert('Erro ao criar sala: ' + err.message);
     }
 }
 
@@ -863,15 +863,15 @@ async function doJoinRoom(code, name) {
         state.online.playerName = name.slice(0, 15);
         const roomRef = doc(db, 'partidas_sintonia', code);
         const snap = await getDoc(roomRef);
-        if (!snap.exists()) { hideLoading(); alert('Sala não encontrada'); return; }
+        if (!snap.exists()) { hideLoading(); showAlert('Sala não encontrada'); return; }
         const roomData = snap.data();
-        if (roomData.status !== 'lobby') { hideLoading(); alert('A partida já começou'); return; }
+        if (roomData.status !== 'lobby') { hideLoading(); showAlert('A partida já começou'); return; }
         const players = Object.entries(roomData.jogadores || {});
-        if (players.length >= MAX_PLAYERS) { hideLoading(); alert('Sala cheia'); return; }
+        if (players.length >= MAX_PLAYERS) { hideLoading(); showAlert('Sala cheia'); return; }
 
         const meuNome = state.online.playerName.toLowerCase();
         const dup = players.some(([, p]) => p.nome?.toLowerCase() === meuNome);
-        if (dup) { hideLoading(); alert('Já tem alguém com esse nome'); return; }
+        if (dup) { hideLoading(); showAlert('Já tem alguém com esse nome'); return; }
 
         const ordemAtual = roomData.ordemJogadores || [];
         await updateDoc(roomRef, {
@@ -892,7 +892,7 @@ async function doJoinRoom(code, name) {
     } catch (err) {
         hideLoading();
         console.error(err);
-        alert('Erro ao entrar: ' + err.message);
+        showAlert('Erro ao entrar: ' + err.message);
     }
 }
 
@@ -903,7 +903,7 @@ function listenToRoom(code) {
 
     state.online.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
         if (state.gameMode !== 'online') return;
-        if (!snap.exists()) { alert('A sala foi encerrada'); cleanupAndHome(); return; }
+        if (!snap.exists()) { showAlert('A sala foi encerrada'); cleanupAndHome(); return; }
         state.online.roomData = snap.data();
         state.online.isHost = state.online.roomData.criadorId === state.online.uid;
 
@@ -996,9 +996,9 @@ document.getElementById('startGameBtn').addEventListener('click', async () => {
     if (state.gameMode !== 'online' || !state.online.isHost) return;
     const room = state.online.roomData;
     const players = Object.entries(room.jogadores);
-    if (players.length < MIN_PLAYERS) { alert(`Precisa de pelo menos ${MIN_PLAYERS}`); return; }
+    if (players.length < MIN_PLAYERS) { showAlert(`Precisa de pelo menos ${MIN_PLAYERS}`); return; }
     const convidados = players.filter(([uid]) => uid !== state.online.uid);
-    if (!convidados.every(([, p]) => p.pronto)) { alert('Todos precisam estar prontos'); return; }
+    if (!convidados.every(([, p]) => p.pronto)) { showAlert('Todos precisam estar prontos'); return; }
     showLoading('Iniciando partida...');
     try {
         await startOnlineRound();
@@ -1372,7 +1372,7 @@ document.getElementById('editConfigBtn').addEventListener('click', async () => {
 
 document.getElementById('closeRoomBtn').addEventListener('click', async () => {
     if (state.gameMode !== 'online' || !state.online.isHost) return;
-    if (!confirm('Encerrar a sala para todos?')) return;
+    if (!await showConfirm('Encerrar a sala para todos?', { confirmText: 'Encerrar', danger: true })) return;
     showLoading('Encerrando...');
     try { await deleteDoc(state.online.roomRef); } catch (e) {}
     hideLoading();
@@ -1383,9 +1383,9 @@ document.getElementById('closeRoomBtn').addEventListener('click', async () => {
 // SAIR
 // ============================================================
 document.querySelectorAll('[data-exit-btn]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
         if (state.gameMode === 'local') {
-            if (confirm('Voltar ao menu principal?')) cleanupAndHome();
+            if (await showConfirm('Voltar ao menu principal?', { confirmText: 'Voltar' })) cleanupAndHome();
             return;
         }
         if (state.gameMode === 'online' && !state.online.roomCode) {
