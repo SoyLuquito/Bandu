@@ -125,6 +125,7 @@ const state = {
 // ============================================================
 const screens = {
     home: document.getElementById('homeScreen'),
+    onlineMenu: document.getElementById('onlineMenuScreen'),
     configLocal: document.getElementById('localConfigScreen'),
     lobby: document.getElementById('lobbyScreen'),
     master: document.getElementById('masterScreen'),
@@ -403,11 +404,14 @@ document.getElementById('modeLocalBtn').addEventListener('click', () => {
     initLocalGame();
 });
 
+document.querySelectorAll('[data-back-home]').forEach(btn => {
+    btn.addEventListener('click', () => cleanupAndHome());
+});
+
 document.getElementById('modeOnlineBtn').addEventListener('click', () => {
     state.gameMode = 'online';
     applyModeClass('online');
-    document.getElementById('onlineMenu').classList.remove('hidden');
-    document.getElementById('modeChoice').classList.add('hidden');
+    showScreen('onlineMenu');
 });
 
 // ============================================================
@@ -1443,8 +1447,7 @@ function cleanupAndHome() {
     hideLoading();
 
     document.body.classList.remove('mode-local', 'mode-online');
-    document.getElementById('modeChoice').classList.remove('hidden');
-    document.getElementById('onlineMenu').classList.add('hidden');
+
     document.getElementById('joinCodeInput').value = '';
 
     showScreen('home');

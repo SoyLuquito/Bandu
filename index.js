@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "title": "Cores com Dicas",
             "icon": "palette",
             "bg": "linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)",
-            "players": "2 à 10 jogadores",
+            "players": "2 a 10 jogadores",
             "device": "Juntos ou Online",
             "description": "Dê dicas com palavras para que os outros jogadores acertem a cor correta no tabuleiro. Quanto mais próximo, mais pontos!"
         },
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "title": "Impostor",
             "icon": "user-x",
             "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
-            "players": "3 à 10 jogadores",
+            "players": "3 a 10 jogadores",
             "device": "Juntos ou Online",
             "description": "Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!",
             "updates": [
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "title": "Codinomes",
             "icon": "search",
             "bg": "linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%)",
-            "players": "2 à 10 jogadores",
+            "players": "2 a 10 jogadores",
             "device": "Juntos ou Online",
             "description": "Dê pistas para sua equipe encontrar as palavras secretas no tabuleiro, mas cuidado para não ajudar o time adversário!"
         },
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "title": "Cidade Dorme",
             "icon": "moon",
             "bg": "linear-gradient(135deg, #6A8EEA 0%, #4DD0C8 100%)",
-            "players": "6+ jogadores",
+            "players": "6 a 10 jogadores",
             "device": "Juntos ou Online",
             "description": "A cidade dorme, mas o assassino está acordado! Descubra quem está matando os cidadãos antes que seja tarde."
         },
@@ -327,10 +327,11 @@ document.addEventListener('DOMContentLoaded', () => {
             "search": "sintonia",
             "playersMin": 2,
             "modes": "shared each",
+            "updated": true,
             "title": "Sintonia",
             "icon": "activity",
             "bg": "linear-gradient(135deg, #FFB067 0%, #A8E063 100%)",
-            "players": "2+ jogadores",
+            "players": "2 a 8 jogadores",
             "device": "Juntos ou Online",
             "description": "Dê uma dica para que sua equipe posicione o ponteiro no espectro entre dois opostos. Comunicação é tudo!"
         },
@@ -343,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "title": "Quem é meu par?",
             "icon": "users",
             "bg": "linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)",
-            "players": "5+ jogadores",
+            "players": "5 a 14 jogadores",
             "device": "Juntos ou Online",
             "description": "Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!",
             "updates": [
