@@ -165,19 +165,22 @@ function markerLabel(playerIdx) {
     return name;
 }
 
-function axisLabel(text) {
-    const d = document.createElement('div');
-    d.className = 'axis-label';
+function axisLabel(text, kind, posPct) {
+    const d = document.createElement('span');
+    d.className = `axis-label axis-${kind}`;
     d.textContent = text;
+    if (kind === 'col') d.style.left = `${posPct}%`;
+    else d.style.top = `${posPct}%`;
     return d;
 }
 
 function buildBoard(el, { onTap = null, showTarget = false, showFrame = false } = {}) {
     el.innerHTML = '';
-    el.appendChild(axisLabel(''));
-    for (let col = 0; col < COLS; col++) el.appendChild(axisLabel(String(col + 1)));
+    for (let col = 0; col < COLS; col++) {
+        el.appendChild(axisLabel(String(col + 1), 'col', ((col + 0.5) / COLS) * 100));
+    }
     for (let row = 0; row < ROWS; row++) {
-        el.appendChild(axisLabel(String.fromCharCode(65 + row)));
+        el.appendChild(axisLabel(String.fromCharCode(65 + row), 'row', ((row + 0.5) / ROWS) * 100));
         for (let col = 0; col < COLS; col++) {
             const cell = document.createElement('div');
             cell.className = 'board-cell';
@@ -271,12 +274,13 @@ function buildZoom(el) {
     const R = 4; // 9x9 ao redor da cor
     const c0 = Math.max(0, Math.min(COLS - (2 * R + 1), state.target.col - R));
     const r0 = Math.max(0, Math.min(ROWS - (2 * R + 1), state.target.row - R));
-    el.style.gridTemplateColumns = `18px repeat(${2 * R + 1}, minmax(0, 1fr))`;
+    el.style.gridTemplateColumns = `repeat(${2 * R + 1}, minmax(0, 1fr))`;
     el.innerHTML = '';
-    el.appendChild(axisLabel(''));
-    for (let col = c0; col < c0 + 2 * R + 1; col++) el.appendChild(axisLabel(String(col + 1)));
+    for (let col = c0; col < c0 + 2 * R + 1; col++) {
+        el.appendChild(axisLabel(String(col + 1), 'col', (((col - c0) + 0.5) / (2 * R + 1)) * 100));
+    }
     for (let row = r0; row < r0 + 2 * R + 1; row++) {
-        el.appendChild(axisLabel(String.fromCharCode(65 + row)));
+        el.appendChild(axisLabel(String.fromCharCode(65 + row), 'row', (((row - r0) + 0.5) / (2 * R + 1)) * 100));
         for (let col = c0; col < c0 + 2 * R + 1; col++) {
             const cell = document.createElement('div');
             cell.className = 'board-cell';

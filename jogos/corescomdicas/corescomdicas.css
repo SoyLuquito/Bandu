@@ -86,13 +86,15 @@ body {
 /* Tabuleiro de cores */
 .board {
     display: grid;
-    grid-template-columns: 14px repeat(30, minmax(0, 1fr));
+    grid-template-columns: repeat(30, minmax(0, 1fr));
     gap: 1px;
     background: #fff;
     border: none;
     border-radius: 4px;
-    overflow: hidden;
-    width: 100%;
+    overflow: visible;
+    width: calc(100% - 34px);
+    margin: 16px auto 0;
+    position: relative;
 }
 .board-cell {
     aspect-ratio: 1;
@@ -177,7 +179,8 @@ body {
 .board-zoom {
     display: grid; gap: 2px; width: 100%;
     background: #fff; border: none; border-radius: 4px;
-    overflow: hidden;
+    overflow: visible; position: relative;
+    width: calc(100% - 38px); margin: 18px auto 0;
 }
 .board-zoom .board-cell { cursor: default; }
 .board-zoom .cell-marker {
@@ -207,11 +210,15 @@ body {
 }
 
 
-/* Coordenadas do tabuleiro */
+/* Coordenadas ao redor do mapa (não entram na centralização dele) */
 .axis-label {
-    display: flex; align-items: center; justify-content: center;
+    position: absolute; z-index: 4; pointer-events: none;
     font-size: 0.4rem; font-weight: 700; color: var(--texto-suave); opacity: 0.75;
-    background: #fff; line-height: 1;
+    line-height: 1; white-space: nowrap;
 }
+.axis-col { top: -13px; transform: translateX(-50%); }
+.axis-row { left: -15px; transform: translateY(-50%); }
 .board-zoom .axis-label { font-size: 0.58rem; }
+.board-zoom .axis-col { top: -15px; }
+.board-zoom .axis-row { left: -17px; }
 .config-hint { font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); }
