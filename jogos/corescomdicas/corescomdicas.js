@@ -21,7 +21,10 @@ function cellColor(col, row) {
     const hue = 29 + col * (360 / COLS); // comeca no vermelho de verdade
     const t = row / (ROWS - 1);                    // 0 topo, 1 embaixo
     const light = 0.94 - t * 0.70;                 // 94% clarinho até 24% escuro
-    const chroma = 0.035 + 0.135 * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * t)), 0.8);
+    let chroma = 0.035 + 0.135 * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * t)), 0.8);
+    // Reforco nos vermelhos/rosas, que ficavam apagados
+    const hueDist = Math.min(Math.abs(hue - 29), 360 - Math.abs(hue - 29));
+    chroma = Math.min(0.24, chroma * (1 + 0.55 * Math.exp(-Math.pow(hueDist / 55, 2))));
     return `oklch(${light.toFixed(3)} ${chroma.toFixed(3)} ${hue})`;
 }
 

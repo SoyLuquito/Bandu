@@ -135,7 +135,7 @@ body::before {    content: '';
     background-size: 150px 60px;
     background-repeat: repeat;
     transform: rotate(-18deg);
-    animation: driftWavesDiagonal 26s linear infinite;
+    animation: driftWavesDiagonal 15s linear infinite;
     will-change: background-position;}
 
 body::after {    content: '';
