@@ -1,9 +1,14 @@
 // Rally - Stop (Party Game)
 
+import { refreshIcons, createScreenSwitcher } from '../../shared/ui.js';
+import { initApoio } from '../../shared/apoio.js';
+import { registerServiceWorker } from '../../shared/pwa.js';
+
+initApoio();
+registerServiceWorker();
+
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) {
-        lucide.createIcons();
-    }
+    refreshIcons();
 
     // ============================================================
     // ALFABETO BASE
@@ -58,13 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     // NAVEGAÇÃO
     // ============================================================
-    function showScreen(key) {
-        Object.keys(screens).forEach(k => {
-            if (k === key) screens[k].classList.remove('hidden');
-            else screens[k].classList.add('hidden');
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const showScreen = createScreenSwitcher(screens, { scroll: true });
 
     // ============================================================
     // HOME
@@ -76,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('modePhoneBtn').addEventListener('click', () => {
         comingSoonModal.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     });
 
     if (comingSoonCloseBtn) {
@@ -140,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startBtn = document.getElementById('startGameBtn');
         startBtn.disabled = count === 0;
 
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     }
 
     toggleAllBtn.addEventListener('click', () => {
@@ -255,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Atualiza o texto do botão "Remover" com a letra em questão
         const removeBtn = document.getElementById('removeLetterBtn');
         removeBtn.innerHTML = `<i data-lucide="x-circle"></i> Remover a letra "${state.currentLetter}"`;
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     });
 
     // ============================================================
@@ -304,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 origin: { y: 0.6 }
             });
         }
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     }
 
     // Recomeçar com as mesmas letras ativas
@@ -342,123 +341,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ============================================================
-    // MODAL "Apoie ou anuncie aqui"
-    // ============================================================
-    const adBanners = document.querySelectorAll('[data-ad-banner]');
-    const adOverlay = document.getElementById('adOverlay');
-    const adModal = document.getElementById('adModal');
-    const adModalClose = document.getElementById('adModalClose');
-
-    const adTabs = document.querySelectorAll('.ad-tab');
-    const adPanels = document.querySelectorAll('.ad-tab-panel');
-
-    const adEmailText = document.getElementById('adEmailText');
-    const adCopyBtn = document.getElementById('adCopyBtn');
-    const adCopiedMsg = document.getElementById('adCopiedMsg');
-
-    const adPixText = document.getElementById('adPixText');
-    const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-    const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
-
-    function openAdModal() {
-        adOverlay.classList.add('open');
-        adModal.classList.add('open');
-    }
-
-    function closeAdModal() {
-        adOverlay.classList.remove('open');
-        adModal.classList.remove('open');
-
-        adTabs.forEach(t => {
-            const active = t.dataset.adTab === 'advertise';
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        adPanels.forEach(p => {
-            p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise');
-        });
-
-        adCopyBtn.textContent = 'Copiar';
-        adCopyBtn.classList.remove('copied');
-        adCopiedMsg.classList.remove('show');
-        adCopyPixBtn.textContent = 'Copiar chave';
-        adCopyPixBtn.classList.remove('copied');
-        adCopiedPixMsg.classList.remove('show');
-    }
-
-    adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-    adModalClose.addEventListener('click', closeAdModal);
-    adOverlay.addEventListener('click', closeAdModal);
-
-    adTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            adTabs.forEach(t => {
-                const active = t === tab;
-                t.classList.toggle('active', active);
-                t.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            adPanels.forEach(p => {
-                p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab);
-            });
-        });
-    });
-
-    async function copyText(text) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (err) {
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                return true;
-            } catch (e) {
-                document.body.removeChild(textArea);
-                return false;
-            }
-        }
-    }
-
-    function flashCopied(btn, msgEl, originalLabel) {
-        btn.textContent = 'Copiado!';
-        btn.classList.add('copied');
-        msgEl.classList.add('show');
-        setTimeout(() => {
-            btn.textContent = originalLabel;
-            btn.classList.remove('copied');
-            msgEl.classList.remove('show');
-        }, 2200);
-    }
-
-    adCopyBtn.addEventListener('click', async () => {
-        const email = adEmailText.textContent.trim();
-        const ok = await copyText(email);
-        if (ok) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-        else {
-            adCopiedMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedMsg.classList.add('show');
-        }
-    });
-
-    adCopyPixBtn.addEventListener('click', async () => {
-        const pix = adPixText.textContent.trim();
-        const ok = await copyText(pix);
-        if (ok) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-        else {
-            adCopiedPixMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedPixMsg.classList.add('show');
-        }
-    });
 
     // ===== Fecha modais com Esc =====
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            closeAdModal();
-            comingSoonModal.classList.add('hidden');
+                        comingSoonModal.classList.add('hidden');
             exitModal.classList.add('hidden');
         }
     });

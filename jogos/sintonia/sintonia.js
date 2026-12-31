@@ -1,34 +1,33 @@
 // Rally - Sintonia (Wavelength-like)
 // Modo 1 dispositivo + Modo Online (Firebase)
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import {
-    getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
-    onSnapshot, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-import {
-    getAuth, signInAnonymously, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { escapeHtml, refreshIcons, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { initApoio } from '../../shared/apoio.js';
+import { registerServiceWorker } from '../../shared/pwa.js';
+import { loadFirebase, signInAnon } from '../../shared/firebase.js';
 
-// ============================================================
-// FIREBASE
-// ============================================================
-const firebaseConfig = {
-    apiKey: "AIzaSyBtTEr0O_CY1fwINvPyDAR0XxC2Y8P-abU",
-    authDomain: "rally-ae562.firebaseapp.com",
-    projectId: "rally-ae562",
-    storageBucket: "rally-ae562.firebasestorage.app",
-    messagingSenderId: "901583949711",
-    appId: "1:901583949711:web:55361fdf42a828bf6305fa",
-    measurementId: "G-NELGBWXQ81"
-};
+initApoio();
+registerServiceWorker();
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
+// Firebase sob demanda: o SDK só baixa ao entrar no modo online.
+let db = null;
+let auth = null;
+let doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp;
+let firebaseReady = null;
+function ensureFirebase() {
+    if (!firebaseReady) {
+        firebaseReady = loadFirebase().then((fb) => {
+            db = fb.db;
+            auth = fb.auth;
+            ({ doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } = fb.firestore);
+            fb.authFns.onAuthStateChanged(auth, onAuthUser);
+        });
+    }
+    return firebaseReady;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 });
 
 // ============================================================
@@ -36,7 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 const MAX_PLAYERS = 8;
 const MIN_PLAYERS = 2;
-const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const CODE_LENGTH = 6;
 
 // ============================================================
@@ -97,7 +95,7 @@ const state = {
     gameMode: null,
 
     local: {
-        players: [],
+        players: savedPlayerNames().slice(0, MAX_PLAYERS).map(nome => ({ nome, pontos: 0 })),
         targetScore: 30,
         masterIndex: 0,
         currentTheme: null,
@@ -156,37 +154,8 @@ function hideLoading() {
 // ============================================================
 // UTILITÁRIOS
 // ============================================================
-function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
 
-function generateRoomCode() {
-    let code = '';
-    for (let i = 0; i < CODE_LENGTH; i++) {
-        code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    }
-    return code;
-}
-
-function showScreen(key) {
-    Object.keys(screens).forEach(k => {
-        if (k === key) screens[k].classList.remove('hidden');
-        else screens[k].classList.add('hidden');
-    });
-
-    // Placar só aparece durante o jogo
-    const inGame = ['master', 'guess', 'reveal'].includes(key);
-    document.querySelectorAll('.score-btn').forEach(btn => {
-        btn.classList.toggle('hidden', !inGame);
-    });
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+const showScreen = createScreenSwitcher(screens);
 
 // ============================================================
 // PONTUAÇÃO
@@ -238,7 +207,7 @@ function clearPinsAndHideDraggable(container) {
 function openScoreModal() {
     renderLiveScore();
     scoreModal.classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.querySelectorAll('.score-btn').forEach(btn => {
@@ -271,7 +240,7 @@ function renderLiveScore() {
         const isNext = p.nome === nextMaster;
         const row = document.createElement('div');
         row.className = 'score-row' + (isNext ? ' next-up' : '');
-        row.innerHTML = `<span>${p.nome}${isNext ? ' <span class="next-badge">▶ Próximo mestre</span>' : ''}</span><span>${p.pontos || 0} pts</span>`;
+        row.innerHTML = `<span>${escapeHtml(p.nome)}${isNext ? ' <span class="next-badge">▶ Próximo mestre</span>' : ''}</span><span>${p.pontos || 0} pts</span>`;
         content.appendChild(row);
     });
 }
@@ -279,7 +248,7 @@ function renderLiveScore() {
 // ============================================================
 // AUTENTICAÇÃO
 // ============================================================
-onAuthStateChanged(auth, (user) => {
+function onAuthUser(user) {
     if (user) {
         state.online.uid = user.uid;
         if (state.online.pendingAction) {
@@ -289,16 +258,12 @@ onAuthStateChanged(auth, (user) => {
             else if (act.type === 'join') doJoinRoom(act.code, act.name);
         }
     }
-});
+}
 
 async function ensureAuth() {
-    if (auth.currentUser) {
-        state.online.uid = auth.currentUser.uid;
-        return true;
-    }
     try {
-        const cred = await signInAnonymously(auth);
-        state.online.uid = cred.user.uid;
+        await ensureFirebase();
+        state.online.uid = await signInAnon();
         return true;
     } catch (e) {
         alert('Erro de autenticação.');
@@ -311,7 +276,7 @@ async function ensureAuth() {
 // MODAL DE NOME
 // ============================================================
 function askName(callback) {
-    nameInput.value = '';
+    nameInput.value = savedMyName();
     nameModal.classList.remove('hidden');
     setTimeout(() => nameInput.focus(), 100);
 
@@ -325,7 +290,7 @@ function askName(callback) {
     const onConfirm = () => {
         const v = nameInput.value.trim();
         if (!v) { nameInput.focus(); return; }
-        cleanup();
+        rememberMyName(v); cleanup();
         callback(v);
     };
     const onCancel = () => { cleanup(); callback(null); };
@@ -378,12 +343,13 @@ function renderLocalConfig() {
     showScreen('configLocal');
     const L = state.local;
 
+    rememberPlayerNames(L.players.map(p => p.nome));
     const list = document.getElementById('localPlayerList');
     list.innerHTML = '';
     L.players.forEach((p, i) => {
         const li = document.createElement('li');
         li.className = 'tag-item';
-        li.innerHTML = `<span>${p.nome}</span><button type="button">&times;</button>`;
+        li.innerHTML = `<span>${escapeHtml(p.nome)}</span><button type="button">&times;</button>`;
         li.querySelector('button').addEventListener('click', () => {
             if (state.gameMode !== 'local') return;
             L.players.splice(i, 1);
@@ -400,7 +366,7 @@ function renderLocalConfig() {
     const startBtn = document.getElementById('localStartBtn');
     startBtn.disabled = L.players.length < MIN_PLAYERS;
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('localAddPlayerBtn').addEventListener('click', () => {
@@ -497,7 +463,7 @@ function renderLocalMasterScreen() {
         targetLine.style.display = 'block';
         targetLine.style.left = (L.currentTarget * 10) + '%';
 
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     });
 
     const newConfirm = confirmBtn.cloneNode(true);
@@ -512,7 +478,7 @@ function renderLocalMasterScreen() {
         renderLocalGuessScreen();
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderLocalGuessScreen() {
@@ -556,10 +522,10 @@ function renderLocalGuessScreen() {
         newReveal.classList.add('hidden');
 
         initDraggableLine(currentGuesser);
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function initDraggableLine(guesserName) {
@@ -682,8 +648,8 @@ function renderLocalRevealScreen() {
         const cls = r.dist <= 0.3 ? 'pin-close' : (r.dist <= 0.6 ? 'pin-close' : (r.dist <= 1.0 ? 'pin-med' : 'pin-far'));
         line.className = 'fixed-line ' + cls;
         line.style.left = (r.pos * 10) + '%';
-        line.innerHTML = `<span class="line-label">${r.nome.charAt(0).toUpperCase()} +${r.pts}</span>`;
-        line.title = `${r.nome} (+${r.pts})`;
+        line.innerHTML = `<span class="line-label">${escapeHtml(r.nome.charAt(0).toUpperCase())} +${r.pts}</span>`;
+        line.title = `${escapeHtml(r.nome)} (+${r.pts})`;
         pinsLayer.appendChild(line);
     });
 
@@ -698,7 +664,7 @@ function renderLocalRevealScreen() {
     L.lastRoundResults.forEach(r => {
         const row = document.createElement('div');
         row.className = 'round-score-row pts-' + r.pts;
-        row.innerHTML = `<span>${r.nome} <small style="color:var(--texto-suave)">(dist. ${r.dist.toFixed(1)})</small></span><span class="pts">+${r.pts}</span>`;
+        row.innerHTML = `<span>${escapeHtml(r.nome)} <small style="color:var(--texto-suave)">(dist. ${r.dist.toFixed(1)})</small></span><span class="pts">+${r.pts}</span>`;
         scoresDiv.appendChild(row);
     });
 
@@ -718,7 +684,7 @@ function renderLocalRevealScreen() {
         startLocalRound();
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderLocalScoreScreen(finished) {
@@ -752,7 +718,7 @@ function renderLocalScoreScreen(finished) {
         const isNext = p.nome === nextMaster?.nome && !finished;
         const row = document.createElement('div');
         row.className = 'score-row' + (isNext ? ' next-up' : '');
-        row.innerHTML = `<span>${p.nome}${isNext ? ' <span class="next-badge">▶ Próximo mestre</span>' : ''}</span><span>${p.pontos} pts</span>`;
+        row.innerHTML = `<span>${escapeHtml(p.nome)}${isNext ? ' <span class="next-badge">▶ Próximo mestre</span>' : ''}</span><span>${p.pontos} pts</span>`;
         board.appendChild(row);
     });
 
@@ -766,7 +732,7 @@ function renderLocalScoreScreen(finished) {
         spectator.classList.add('hidden');
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('rematchBtn').addEventListener('click', () => {
@@ -955,7 +921,7 @@ function renderOnlineLobby() {
         const li = document.createElement('li');
         li.className = 'player-item' + (p.uid === room.criadorId ? ' host' : '');
         li.innerHTML = `
-            <span>${p.nome}${p.uid === room.criadorId ? ' 👑' : ''}</span>
+            <span>${escapeHtml(p.nome)}${p.uid === room.criadorId ? ' 👑' : ''}</span>
             <span class="player-ready ${p.pronto ? 'ready' : 'not-ready'}">${p.pronto ? 'Pronto' : 'Aguardando'}</span>
         `;
         list.appendChild(li);
@@ -983,7 +949,7 @@ function renderOnlineLobby() {
         }
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.querySelectorAll('#onlineScoreGroup .chip-btn').forEach(btn => {
@@ -1074,9 +1040,9 @@ function renderOnlineMaster() {
         revealArea.classList.add('hidden');
         revealBtn.classList.remove('hidden');
         revealBtn.disabled = true;
-        revealBtn.innerHTML = `<i data-lucide="hourglass"></i> ${masterNome} está pensando...`;
+        revealBtn.innerHTML = `<i data-lucide="hourglass"></i> ${escapeHtml(masterNome)} está pensando...`;
         document.getElementById('masterSub').innerText = `${masterNome} está escolhendo a dica`;
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -1104,7 +1070,7 @@ function renderOnlineMaster() {
         targetLine.style.display = 'block';
         targetLine.style.left = (room.currentTarget * 10) + '%';
 
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         hintInput.focus();
     });
 
@@ -1135,7 +1101,7 @@ function renderOnlineMaster() {
         });
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderOnlineGuess() {
@@ -1171,9 +1137,9 @@ function renderOnlineGuess() {
         revealArea.classList.add('hidden');
         revealBtn.classList.remove('hidden');
         revealBtn.disabled = true;
-        revealBtn.innerHTML = `<i data-lucide="hourglass"></i> Vez de ${currentName}...`;
+        revealBtn.innerHTML = `<i data-lucide="hourglass"></i> Vez de ${escapeHtml(currentName)}...`;
         document.getElementById('guessSub').innerText = `Aguarde ${currentName} palpitar`;
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -1191,10 +1157,10 @@ function renderOnlineGuess() {
         revealArea.classList.remove('hidden');
         newReveal.classList.add('hidden');
         initOnlineDraggableLine();
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function initOnlineDraggableLine() {
@@ -1328,8 +1294,8 @@ function renderOnlineReveal() {
         const cls = r.dist <= 0.3 ? 'pin-close' : (r.dist <= 0.6 ? 'pin-close' : (r.dist <= 1.0 ? 'pin-med' : 'pin-far'));
         line.className = 'fixed-line ' + cls;
         line.style.left = (r.pos * 10) + '%';
-        line.innerHTML = `<span class="line-label">${r.nome.charAt(0).toUpperCase()} +${r.pts}</span>`;
-        line.title = `${r.nome} (+${r.pts})`;
+        line.innerHTML = `<span class="line-label">${escapeHtml(r.nome.charAt(0).toUpperCase())} +${r.pts}</span>`;
+        line.title = `${escapeHtml(r.nome)} (+${r.pts})`;
         pinsLayer.appendChild(line);
     });
 
@@ -1338,13 +1304,13 @@ function renderOnlineReveal() {
 
     const masterRow = document.createElement('div');
     masterRow.className = 'round-score-row master-row';
-    masterRow.innerHTML = `<span>${room.lastMasterName} (mestre)</span><span class="pts">+${room.lastMasterPoints}</span>`;
+    masterRow.innerHTML = `<span>${escapeHtml(room.lastMasterName)} (mestre)</span><span class="pts">+${room.lastMasterPoints}</span>`;
     scoresDiv.appendChild(masterRow);
 
     (room.lastRoundResults || []).forEach(r => {
         const row = document.createElement('div');
         row.className = 'round-score-row pts-' + r.pts;
-        row.innerHTML = `<span>${r.nome} <small style="color:var(--texto-suave)">(dist. ${r.dist.toFixed(1)})</small></span><span class="pts">+${r.pts}</span>`;
+        row.innerHTML = `<span>${escapeHtml(r.nome)} <small style="color:var(--texto-suave)">(dist. ${r.dist.toFixed(1)})</small></span><span class="pts">+${r.pts}</span>`;
         scoresDiv.appendChild(row);
     });
 
@@ -1373,7 +1339,7 @@ function renderOnlineReveal() {
         waitMsg.classList.remove('hidden');
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderOnlineScore() {
@@ -1398,7 +1364,7 @@ function renderOnlineScore() {
     sorted.forEach(p => {
         const row = document.createElement('div');
         row.className = 'score-row';
-        row.innerHTML = `<span>${p.nome}</span><span>${p.pontos || 0} pts</span>`;
+        row.innerHTML = `<span>${escapeHtml(p.nome)}</span><span>${p.pontos || 0} pts</span>`;
         board.appendChild(row);
     });
 
@@ -1413,7 +1379,7 @@ function renderOnlineScore() {
     }
 
     if (window.confetti) confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('rematchBtn').addEventListener('click', async () => {
@@ -1531,7 +1497,7 @@ function cleanupAndHome() {
     document.getElementById('joinCodeInput').value = '';
 
     showScreen('home');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 window.addEventListener('beforeunload', () => {
@@ -1548,116 +1514,5 @@ window.addEventListener('beforeunload', () => {
 });
 
 // ============================================================
-// MODAL "Apoie ou anuncie aqui"
-// ============================================================
-const adBanners = document.querySelectorAll('[data-ad-banner]');
-const adOverlay = document.getElementById('adOverlay');
-const adModal = document.getElementById('adModal');
-const adModalClose = document.getElementById('adModalClose');
-
-const adTabs = document.querySelectorAll('.ad-tab');
-const adPanels = document.querySelectorAll('.ad-tab-panel');
-
-const adEmailText = document.getElementById('adEmailText');
-const adCopyBtn = document.getElementById('adCopyBtn');
-const adCopiedMsg = document.getElementById('adCopiedMsg');
-
-const adPixText = document.getElementById('adPixText');
-const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
-
-function openAdModal() {
-    adOverlay.classList.add('open');
-    adModal.classList.add('open');
-}
-
-function closeAdModal() {
-    adOverlay.classList.remove('open');
-    adModal.classList.remove('open');
-
-    adTabs.forEach(t => {
-        const active = t.dataset.adTab === 'advertise';
-        t.classList.toggle('active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    adPanels.forEach(p => {
-        p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise');
-    });
-
-    adCopyBtn.textContent = 'Copiar';
-    adCopyBtn.classList.remove('copied');
-    adCopiedMsg.classList.remove('show');
-    adCopyPixBtn.textContent = 'Copiar chave';
-    adCopyPixBtn.classList.remove('copied');
-    adCopiedPixMsg.classList.remove('show');
-}
-
-adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-adModalClose.addEventListener('click', closeAdModal);
-adOverlay.addEventListener('click', closeAdModal);
-
-adTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        adTabs.forEach(t => {
-            const active = t === tab;
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        adPanels.forEach(p => {
-            p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab);
-        });
-    });
-});
-
-async function copyText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch (err) {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        document.body.appendChild(textArea);
-        textArea.select();
-        try {
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            return true;
-        } catch (e) {
-            document.body.removeChild(textArea);
-            return false;
-        }
-    }
-}
-
-function flashCopied(btn, msgEl, originalLabel) {
-    btn.textContent = 'Copiado!';
-    btn.classList.add('copied');
-    msgEl.classList.add('show');
-    setTimeout(() => {
-        btn.textContent = originalLabel;
-        btn.classList.remove('copied');
-        msgEl.classList.remove('show');
-    }, 2200);
-}
-
-adCopyBtn.addEventListener('click', async () => {
-    const email = adEmailText.textContent.trim();
-    const ok = await copyText(email);
-    if (ok) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-    else {
-        adCopiedMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-        adCopiedMsg.classList.add('show');
-    }
-});
-
-adCopyPixBtn.addEventListener('click', async () => {
-    const pix = adPixText.textContent.trim();
-    const ok = await copyText(pix);
-    if (ok) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-    else {
-        adCopiedPixMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-        adCopiedPixMsg.classList.add('show');
-    }
-});
 
 console.log('🎉 Sintonia carregado!');

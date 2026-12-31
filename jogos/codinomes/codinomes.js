@@ -2,35 +2,34 @@
 // Modo Local (Juntos) + Modo Online (Firebase)
 // Timer online sincronizado via serverTimestamp()
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import {
-    getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
-    onSnapshot, serverTimestamp, deleteField
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-import {
-    getAuth, signInAnonymously, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { initApoio } from '../../shared/apoio.js';
+import { registerServiceWorker } from '../../shared/pwa.js';
+import { loadFirebase, signInAnon } from '../../shared/firebase.js';
 
-// ============================================================
-// FIREBASE
-// ============================================================
-const firebaseConfig = {
-    apiKey: "AIzaSyBtTEr0O_CY1fwINvPyDAR0XxC2Y8P-abU",
-    authDomain: "rally-ae562.firebaseapp.com",
-    projectId: "rally-ae562",
-    storageBucket: "rally-ae562.firebasestorage.app",
-    messagingSenderId: "901583949711",
-    appId: "1:901583949711:web:55361fdf42a828bf6305fa",
-    measurementId: "G-NELGBWXQ81"
-};
+initApoio();
+registerServiceWorker();
 
-const fbApp = initializeApp(firebaseConfig);
-const db = getFirestore(fbApp);
-const auth = getAuth(fbApp);
+// Firebase sob demanda: o SDK só baixa ao entrar no modo online.
+let db = null;
+let auth = null;
+let doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, deleteField;
+let firebaseReady = null;
+function ensureFirebase() {
+    if (!firebaseReady) {
+        firebaseReady = loadFirebase().then((fb) => {
+            db = fb.db;
+            auth = fb.auth;
+            ({ doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, deleteField } = fb.firestore);
+        });
+    }
+    return firebaseReady;
+}
 
 // ============================================================
 // LISTA DE PALAVRAS
 // ============================================================
+
 const WORDS_POOL = [
     "Agulha","África","Alecrim","Amazônia","Âncora","Anel","Aranha","Arca","Astronauta","Atlântida",
     "Avião","Azeite","Balão","Baleia","Banana","Bandeira","Barco","Baralho","Batata","Bateria",
@@ -117,7 +116,6 @@ const TEAMS_TOTAL_PRETO = 1;
 
 const MAX_ONLINE_PLAYERS = 10;
 const MIN_ONLINE_PLAYERS = 2;
-const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const CODE_LENGTH = 6;
 const ONLINE_COLLECTION = 'codinomes_rooms';
 
@@ -125,7 +123,7 @@ const ONLINE_COLLECTION = 'codinomes_rooms';
 // ESTADO
 // ============================================================
 const state = {
-    allPlayers: [],
+    allPlayers: savedPlayerNames().slice(0, 10),
     mode: null,
     teamA: [],
     teamB: [],
@@ -169,24 +167,6 @@ const state = {
 // ============================================================
 // HELPERS
 // ============================================================
-function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
-function generateRoomCode() {
-    let code = '';
-    for (let i = 0; i < CODE_LENGTH; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    return code;
-}
-function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    }[c]));
-}
 function detectModeFromCount(n) {
     if (n === 2) return 'dupla';
     if (n === 3) return 'trio';
@@ -212,14 +192,7 @@ const screens = {
     onlineGameOver: document.getElementById('onlineGameOverScreen')
 };
 
-function showScreen(key) {
-    Object.keys(screens).forEach(k => {
-        if (k === key) screens[k].classList.remove('hidden');
-        else screens[k].classList.add('hidden');
-    });
-    state.lastScreen = key;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+const showScreen = createScreenSwitcher(screens);
 
 const noticeModal = document.getElementById('noticeModal');
 const noticeTitle = document.getElementById('noticeTitle');
@@ -229,7 +202,7 @@ function showNotice(message, title = 'Atenção') {
     noticeTitle.innerText = title;
     noticeMessage.innerText = message;
     noticeModal.classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 noticeOkBtn.addEventListener('click', () => noticeModal.classList.add('hidden'));
 
@@ -261,7 +234,7 @@ document.getElementById('modeOnlineBtn').addEventListener('click', async () => {
     }
     state.online.roomCodeVisible = false;
     showScreen('onlineMenu');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 });
 
 document.querySelectorAll('[data-back-btn]').forEach(btn => {
@@ -317,6 +290,7 @@ const countA = document.getElementById('countA');
 const countB = document.getElementById('countB');
 
 function renderConfigScreen() {
+    rememberPlayerNames(state.allPlayers);
     playerListEl.innerHTML = '';
     state.allPlayers.forEach((name, i) => {
         const li = document.createElement('li');
@@ -372,7 +346,7 @@ function renderConfigScreen() {
 
     document.getElementById('startGameBtn').disabled = !canStart;
     state.mode = detected;
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderTeamSplitBoxes() {
@@ -521,7 +495,7 @@ function renderRolePick() {
         confirmBtn.disabled = !(state.decoder && state.decoder.A && state.decoder.B);
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('confirmRolesBtn').addEventListener('click', () => {
@@ -652,7 +626,7 @@ function goToHandoffClue() {
 
     state.phase = 'clue';
     showScreen('handoffClue');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('confirmClueBtn').addEventListener('click', () => {
@@ -715,7 +689,7 @@ function renderAgentBoard() {
     document.getElementById('clueWordInput').value = '';
     document.getElementById('clueNumberSelect').value = '1';
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('giveClueBtn').addEventListener('click', () => {
@@ -758,7 +732,7 @@ function goToHandoffDecoder() {
     document.getElementById('handoffClueNumber').innerText = state.currentClue.number;
 
     showScreen('handoffDecoder');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('confirmDecoderBtn').addEventListener('click', () => {
@@ -839,7 +813,7 @@ function renderDecoderBoard() {
         grid.appendChild(btn);
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function handleGuess(index) {
@@ -984,7 +958,7 @@ function renderGameOver() {
             setResultIcon('skull');
         }
     }
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('rematchBtn').addEventListener('click', () => {
@@ -1024,26 +998,18 @@ document.getElementById('closeScoreModalBtn').addEventListener('click', () => {
 // ============================================================
 // ONLINE — AUTH
 // ============================================================
-let authPromise = null;
-function ensureAuth() {
-    if (state.online.uid) return Promise.resolve(true);
-    if (authPromise) return authPromise;
-    authPromise = new Promise((resolve) => {
-        const unsub = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                state.online.uid = user.uid;
-                unsub();
-                resolve(true);
-            } else {
-                signInAnonymously(auth).catch(err => {
-                    console.error('Auth falhou:', err);
-                    unsub();
-                    resolve(false);
-                });
-            }
-        });
-    });
-    return authPromise;
+
+// ============================================================
+async function ensureAuth() {
+    if (state.online.uid) return true;
+    try {
+        await ensureFirebase();
+        state.online.uid = await signInAnon();
+        return true;
+    } catch (err) {
+        console.error('Auth falhou:', err);
+        return false;
+    }
 }
 
 // ============================================================
@@ -1053,7 +1019,7 @@ const nameModal = document.getElementById('nameModal');
 const nameInput = document.getElementById('nameInput');
 
 function askName(callback) {
-    nameInput.value = '';
+    nameInput.value = savedMyName();
     nameModal.classList.remove('hidden');
     setTimeout(() => nameInput.focus(), 100);
     const cleanup = () => {
@@ -1066,7 +1032,7 @@ function askName(callback) {
     const onConfirm = () => {
         const v = nameInput.value.trim();
         if (!v) { nameInput.focus(); return; }
-        cleanup(); callback(v);
+        rememberMyName(v); cleanup(); callback(v);
     };
     const onCancel = () => { cleanup(); callback(null); };
     nameInput.addEventListener('keydown', onKey);
@@ -1244,7 +1210,7 @@ async function leaveOnlineRoom() {
     state.online.clockOffset = null;
     state.online.lastTimerKey = null;
     showScreen('home');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ============================================================
@@ -1428,7 +1394,7 @@ function renderLobby() {
             : `O host escolhe o decifrador antes de começar.`)
         : '2 jogadores = Dupla • 3 = Trio • 4+ = Equipes';
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ============================================================
@@ -1591,7 +1557,7 @@ function renderDecoderPicker() {
         container.appendChild(wrap);
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('randomizeDecoderBtn').addEventListener('click', async () => {
@@ -1922,7 +1888,7 @@ function renderOnlineBoard() {
 
     startOnlineTimerForPhase(g);
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ============================================================
@@ -2214,7 +2180,7 @@ function renderOnlineGameOver() {
         waitMsg.classList.remove('hidden');
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('onlineRematchBtn').addEventListener('click', async () => {
@@ -2262,85 +2228,10 @@ document.getElementById('onlineBackLobbyBtn').addEventListener('click', async ()
 // ============================================================
 // AD MODAL
 // ============================================================
-const adBanners = document.querySelectorAll('[data-ad-banner]');
-const adOverlay = document.getElementById('adOverlay');
-const adModal = document.getElementById('adModal');
-const adModalClose = document.getElementById('adModalClose');
-const adTabs = document.querySelectorAll('.ad-tab');
-const adPanels = document.querySelectorAll('.ad-tab-panel');
-const adEmailText = document.getElementById('adEmailText');
-const adCopyBtn = document.getElementById('adCopyBtn');
-const adCopiedMsg = document.getElementById('adCopiedMsg');
-const adPixText = document.getElementById('adPixText');
-const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
-
-function openAdModal() {
-    adOverlay.classList.add('open');
-    adModal.classList.add('open');
-}
-function closeAdModal() {
-    adOverlay.classList.remove('open');
-    adModal.classList.remove('open');
-    adTabs.forEach(t => {
-        const a = t.dataset.adTab === 'advertise';
-        t.classList.toggle('active', a);
-        t.setAttribute('aria-selected', a ? 'true' : 'false');
-    });
-    adPanels.forEach(p => p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise'));
-    adCopyBtn.textContent = 'Copiar';
-    adCopyBtn.classList.remove('copied');
-    adCopiedMsg.classList.remove('show');
-    adCopyPixBtn.textContent = 'Copiar chave';
-    adCopyPixBtn.classList.remove('copied');
-    adCopiedPixMsg.classList.remove('show');
-}
-
-adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-adModalClose.addEventListener('click', closeAdModal);
-adOverlay.addEventListener('click', closeAdModal);
-adTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        adTabs.forEach(t => {
-            const a = t === tab;
-            t.classList.toggle('active', a);
-            t.setAttribute('aria-selected', a ? 'true' : 'false');
-        });
-        adPanels.forEach(p => p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab));
-    });
-});
-
-async function copyText(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); document.body.removeChild(ta); return true; }
-        catch { document.body.removeChild(ta); return false; }
-    }
-}
-function flashCopied(btn, msgEl, originalLabel) {
-    btn.textContent = 'Copiado!';
-    btn.classList.add('copied');
-    msgEl.classList.add('show');
-    setTimeout(() => {
-        btn.textContent = originalLabel;
-        btn.classList.remove('copied');
-        msgEl.classList.remove('show');
-    }, 2200);
-}
-adCopyBtn.addEventListener('click', async () => {
-    const ok = await copyText(adEmailText.textContent.trim());
-    if (ok) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-});
-adCopyPixBtn.addEventListener('click', async () => {
-    const ok = await copyText(adPixText.textContent.trim());
-    if (ok) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-});
 
 // ============================================================
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 });

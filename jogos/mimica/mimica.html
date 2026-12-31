@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FBFAF7">
+    <link rel="manifest" href="../../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../../icon-192.png">
     <title>Mímica - Rally</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FBFAF7'/%3E%3Ctext x='50' y='50' text-anchor='middle' dominant-baseline='central' font-family='Outfit, Arial, sans-serif' font-weight='900' font-size='78' fill='%23FF6B8A'%3ER%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../../shared/base.css">
     <link rel="stylesheet" href="mimica.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@0.575.0/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 
@@ -384,57 +390,7 @@
         </div>
     </div>
 
-    <!-- Modal "Apoie ou anuncie aqui" -->
-    <div class="ad-overlay" id="adOverlay"></div>
-    <div class="ad-modal" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
-        <button class="ad-modal-close" id="adModalClose" aria-label="Fechar">✕</button>
-        <h3 class="ad-modal-title" id="adModalTitle">Apoie ou anuncie aqui</h3>
 
-        <div class="ad-tabs" role="tablist">
-            <button type="button" class="ad-tab active" data-ad-tab="advertise" role="tab" aria-selected="true">
-                Anuncie aqui
-            </button>
-            <button type="button" class="ad-tab" data-ad-tab="support" role="tab" aria-selected="false">
-                Apoie o projeto
-            </button>
-        </div>
-
-        <div class="ad-tab-panel" data-ad-panel="advertise">
-            <p class="ad-modal-desc">
-                Quer divulgar sua marca para quem joga com os amigos?
-                Entre em contato pelo e-mail abaixo:
-            </p>
-            <div class="ad-email-box">
-                <span class="ad-email-text" id="adEmailText">contato.rallybr@gmail.com</span>
-                <button type="button" class="ad-copy-btn" id="adCopyBtn" aria-label="Copiar e-mail">
-                    Copiar
-                </button>
-            </div>
-            <p class="ad-copied-msg" id="adCopiedMsg">E-mail copiado!</p>
-        </div>
-
-        <div class="ad-tab-panel hidden" data-ad-panel="support">
-            <p class="ad-modal-desc ad-modal-desc-left">
-                O Rally é um projeto independente, feito por mim, para que todo mundo possa se divertir com os amigos de forma gratuita. Não pretendo cobrar pelo acesso, mas manter tudo funcionando e trazer novidades exige tempo e recursos.
-            </p>
-            <p class="ad-modal-desc ad-modal-desc-left">
-                Se você gosta do projeto e quer ajudar a mantê-lo vivo, qualquer contribuição é muito bem-vinda! É só escanear o Pix QR Code abaixo e apoiar. Obrigado por fazer parte disso!
-            </p>
-            <div class="ad-qr-wrap">
-                <img src="../../qrcode.png" alt="QR Code para apoiar via Pix" class="ad-qr-img">
-            </div>
-
-            <p class="ad-pix-label">Chave Pix (e-mail):</p>
-            <div class="ad-email-box">
-                <span class="ad-email-text" id="adPixText">contato.rallybr@gmail.com</span>
-                <button type="button" class="ad-copy-btn" id="adCopyPixBtn" aria-label="Copiar chave Pix">
-                    Copiar chave
-                </button>
-            </div>
-            <p class="ad-copied-msg" id="adCopiedPixMsg">Chave Pix copiada!</p>
-        </div>
-    </div>
-
-    <script src="mimica.js"></script>
+    <script type="module" src="mimica.js"></script>
 </body>
 </html>

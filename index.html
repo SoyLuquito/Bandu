@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FBFAF7">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Rally - Party Games</title>
     <meta name="description" content="Um só lugar, vários jogos para curtir com os amigos. Escolha o seu favorito, reúna a galera e comece a jogar!">
 
@@ -26,10 +29,12 @@
     <meta name="twitter:image:alt" content="Logo do Rally com a frase 'A graça é jogar junto.'">
 
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FBFAF7'/%3E%3Ctext x='50' y='50' text-anchor='middle' dominant-baseline='central' font-family='Outfit, Arial, sans-serif' font-weight='900' font-size='78' fill='%23FF6B8A'%3ER%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="shared/base.css">
     <link rel="stylesheet" href="index.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@900&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://unpkg.com/lucide@0.575.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
     <header class="header">
@@ -104,148 +109,7 @@
         </div>
 
         <div class="games-grid" id="gamesGrid">
-            <!-- Stop -->
-            <div class="game-card" 
-                 data-game="/jogos/stop/stop.html"
-                 data-title="stop"
-                 data-players-min="2"
-                 data-device="shared"
-                 data-emoji="hand"
-                 data-bg="linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%);">
-                    <i data-lucide="hand" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Stop</h2>
-            </div>
-
-            <!-- Acerte o tempo -->
-            <div class="game-card" 
-                 data-game="/jogos/acerteotempo/acerteotempo.html"
-                 data-title="acerte o tempo acerteotempo tempo"
-                 data-players-min="2"
-                 data-device="shared"
-                 data-emoji="timer"
-                 data-bg="linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%);">
-                    <i data-lucide="timer" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Acerte o tempo</h2>
-            </div>
-
-            <!-- Cores com Dicas -->
-            <div class="game-card" 
-                 data-game="corescomdicas.html"
-                 data-title="cores com dicas"
-                 data-players-min="2"
-                 data-device="shared each"
-                 data-emoji="palette"
-                 data-bg="linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%);">
-                    <i data-lucide="palette" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Cores com Dicas</h2>
-            </div>
-
-            <!-- Impostor -->
-            <div class="game-card" 
-                 data-game="/jogos/impostor/impostor.html"
-                 data-title="impostor"
-                 data-players-min="3"
-                 data-device="shared each"
-                 data-emoji="user-x"
-                 data-bg="linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)">
-                <span class="card-badge-updated">Atualizado</span>
-                <div class="card-image" style="background: linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%);">
-                    <i data-lucide="user-x" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Impostor</h2>
-            </div>
-
-            <!-- Mímica -->
-            <div class="game-card" 
-                 data-game="/jogos/mimica/mimica.html"
-                 data-title="mímica mimica"
-                 data-players-min="2"
-                 data-device="shared"
-                 data-emoji="sparkles"
-                 data-bg="linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%)">
-                <span class="card-badge-updated">Atualizado</span>
-                <div class="card-image" style="background: linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%);">
-                    <i data-lucide="sparkles" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Mímica</h2>
-            </div>
-
-            <!-- Eu Nunca -->
-            <div class="game-card" 
-                 data-game="/jogos/eununca/eununca.html"
-                 data-title="eu nunca"
-                 data-players-min="2"
-                 data-device="shared"
-                 data-emoji="message-circle"
-                 data-bg="linear-gradient(135deg, #C77DFF 0%, #FF7EB9 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #C77DFF 0%, #FF7EB9 100%);">
-                    <i data-lucide="message-circle" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Eu Nunca</h2>
-            </div>
-
-            <!-- Codinomes -->
-            <div class="game-card" 
-                 data-game="/jogos/codinomes/codinomes.html"
-                 data-title="codinomes"
-                 data-players-min="2"
-                 data-device="shared each"
-                 data-emoji="search"
-                 data-bg="linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%);">
-                    <i data-lucide="search" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Codinomes</h2>
-            </div>
-
-            <!-- Cidade Dorme -->
-            <div class="game-card" 
-                 data-game="/jogos/cidadedorme/cidadedorme.html"
-                 data-title="cidade dorme"
-                 data-players-min="6"
-                 data-device="shared each"
-                 data-emoji="moon"
-                 data-bg="linear-gradient(135deg, #6A8EEA 0%, #4DD0C8 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #6A8EEA 0%, #4DD0C8 100%);">
-                    <i data-lucide="moon" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Cidade Dorme</h2>
-            </div>
-
-            <!-- Sintonia -->
-            <div class="game-card" 
-                 data-game="/jogos/sintonia/sintonia.html"
-                 data-title="sintonia"
-                 data-players-min="2"
-                 data-device="shared each"
-                 data-emoji="activity"
-                 data-bg="linear-gradient(135deg, #FFB067 0%, #A8E063 100%)">
-                <div class="card-image" style="background: linear-gradient(135deg, #FFB067 0%, #A8E063 100%);">
-                    <i data-lucide="activity" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Sintonia</h2>
-            </div>
-
-            <!-- Quem é meu par? -->
-            <div class="game-card" 
-                 data-game="/jogos/meupar/meupar.html"
-                 data-title="quem é meu par meupar par"
-                 data-players-min="5"
-                 data-device="shared each"
-                 data-emoji="users"
-                 data-bg="linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)">
-                <span class="card-badge-updated">Atualizado</span>
-                <div class="card-image" style="background: linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%);">
-                    <i data-lucide="users" class="card-icon"></i>
-                </div>
-                <h2 class="card-title">Quem é meu par?</h2>
-            </div>
+            <!-- Cards gerados pelo index.js a partir da lista GAMES -->
         </div>
 
         <div class="no-results" id="noResults" style="display: none;">
@@ -405,56 +269,6 @@
         </div>
     </div>
 
-    <!-- Modal "Apoie ou anuncie aqui" -->
-    <div class="ad-overlay" id="adOverlay"></div>
-    <div class="ad-modal" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
-        <button class="ad-modal-close" id="adModalClose" aria-label="Fechar">✕</button>
-        <h3 class="ad-modal-title" id="adModalTitle">Apoie ou anuncie aqui</h3>
-
-        <div class="ad-tabs" role="tablist">
-            <button type="button" class="ad-tab active" data-ad-tab="advertise" role="tab" aria-selected="true">
-                Anuncie aqui
-            </button>
-            <button type="button" class="ad-tab" data-ad-tab="support" role="tab" aria-selected="false">
-                Apoie o projeto
-            </button>
-        </div>
-
-        <div class="ad-tab-panel" data-ad-panel="advertise">
-            <p class="ad-modal-desc">
-                Quer divulgar sua marca para quem joga com os amigos?
-                Entre em contato pelo e-mail abaixo:
-            </p>
-            <div class="ad-email-box">
-                <span class="ad-email-text" id="adEmailText">contato.rallybr@gmail.com</span>
-                <button type="button" class="ad-copy-btn" id="adCopyBtn" aria-label="Copiar e-mail">
-                    Copiar
-                </button>
-            </div>
-            <p class="ad-copied-msg" id="adCopiedMsg">E-mail copiado!</p>
-        </div>
-
-        <div class="ad-tab-panel hidden" data-ad-panel="support">
-            <p class="ad-modal-desc ad-modal-desc-left">
-                O Rally é um projeto independente, feito por mim, para que todo mundo possa se divertir com os amigos de forma gratuita. Não pretendo cobrar pelo acesso, mas manter tudo funcionando e trazer novidades exige tempo e recursos.
-            </p>
-            <p class="ad-modal-desc ad-modal-desc-left">
-                Se você gosta do projeto e quer ajudar a mantê-lo vivo, qualquer contribuição é muito bem-vinda! É só escanear o Pix QR Code abaixo e apoiar. Obrigado por fazer parte disso!
-            </p>
-            <div class="ad-qr-wrap">
-                <img src="qrcode.png" alt="QR Code para apoiar via Pix" class="ad-qr-img">
-            </div>
-
-            <p class="ad-pix-label">Chave Pix (e-mail):</p>
-            <div class="ad-email-box">
-                <span class="ad-email-text" id="adPixText">contato.rallybr@gmail.com</span>
-                <button type="button" class="ad-copy-btn" id="adCopyPixBtn" aria-label="Copiar chave Pix">
-                    Copiar
-                </button>
-            </div>
-            <p class="ad-copied-msg" id="adCopiedPixMsg">Chave Pix copiada!</p>
-        </div>
-    </div>
 
     <!-- Firebase SDK (módulo) + index.js -->
     <script type="module" src="index.js"></script>

@@ -1,54 +1,38 @@
 // Rally - Lobby de Party Games
 // Versão 4.0
 
-// ============================================================
-// FIREBASE (para envio de feedback)
-// ============================================================
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import {
-    getFirestore, collection, addDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+import { refreshIcons } from './shared/ui.js';
+import { initApoio } from './shared/apoio.js';
+import { registerServiceWorker } from './shared/pwa.js';
+import { loadFirebase } from './shared/firebase.js';
 
-const firebaseConfig = {
-    apiKey: "AIzaSyBtTEr0O_CY1fwINvPyDAR0XxC2Y8P-abU",
-    authDomain: "rally-ae562.firebaseapp.com",
-    projectId: "rally-ae562",
-    storageBucket: "rally-ae562.firebasestorage.app",
-    messagingSenderId: "901583949711",
-    appId: "1:901583949711:web:55361fdf42a828bf6305fa",
-    measurementId: "G-NELGBWXQ81"
-};
-
-let fbApp = null;
-let fbDb = null;
-try {
-    fbApp = initializeApp(firebaseConfig);
-    fbDb = getFirestore(fbApp);
-} catch (e) {
-    console.warn('[Rally] Firebase não inicializou:', e);
-}
+initApoio();
+registerServiceWorker();
 
 // ============================================================
 // INICIALIZAÇÃO
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-    try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            lucide.createIcons();
-        }
-    } catch (e) {
-        console.warn('[Rally] Lucide não carregou:', e);
-    }
+    refreshIcons();
 
     // ============================================================
     // ★ VERSÃO DO SITE — atualize esta string a cada deploy ★
     // ============================================================
-    const SITE_VERSION = 'v0.4.0';
+    const SITE_VERSION = 'v0.5.0';
 
     // ============================================================
     // ★ DEVLOG — últimas atualizações (mais recente no topo) ★
     // ============================================================
     const DEVLOG = [
+        {
+            version: 'v0.5.0',
+            date: '30/12/2026',
+            items: [
+                'Rally mais rápido: código compartilhado entre os jogos, carregamento mais leve e modo online só baixa o necessário ao entrar.',
+                'Agora dá para instalar o Rally na tela inicial e jogar os modos locais sem internet.',
+                'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.'
+            ]
+        },
         {
             version: 'v0.4.0',
             date: '30/11/2026',
@@ -116,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const footerVersionEl = document.getElementById('footerVersion');
     if (footerVersionEl) footerVersionEl.textContent = SITE_VERSION;
 
-    const cards = document.querySelectorAll('.game-card');
+    const gamesGrid = document.getElementById('gamesGrid');
     const logo = document.getElementById('logo');
     const searchInput = document.getElementById('searchInput');
     const filterButton = document.getElementById('filterButton');
@@ -188,21 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    const adBanners = document.querySelectorAll('[data-ad-banner]');
-    const adOverlay = document.getElementById('adOverlay');
-    const adModal = document.getElementById('adModal');
-    const adModalClose = document.getElementById('adModalClose');
-
-    const adTabs = document.querySelectorAll('.ad-tab');
-    const adPanels = document.querySelectorAll('.ad-tab-panel');
-
-    const adEmailText = document.getElementById('adEmailText');
-    const adCopyBtn = document.getElementById('adCopyBtn');
-    const adCopiedMsg = document.getElementById('adCopiedMsg');
-
-    const adPixText = document.getElementById('adPixText');
-    const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-    const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
 
     // ===== Gradientes contínuos: roda cromática de 16 cores =====
     const HUE_ANCHORS = [
@@ -231,112 +200,173 @@ document.addEventListener('DOMContentLoaded', () => {
         return `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
     });
 
-    cards.forEach((card, i) => {
-        const bg = CARD_GRADIENTS[i % CARD_GRADIENTS.length];
-        card.dataset.bg = bg;
-        const img = card.querySelector('.card-image');
-        if (img) img.style.background = bg;
-    });
 
-    // ===== Banco de dados dos jogos =====
-    const GAMES_INFO = {
-        '/jogos/stop/stop.html': {
-            title: 'Stop',
-            icon: 'hand',
-            bg: 'linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)',
-            players: '2+ jogadores',
-            device: 'Juntos',
-            description: 'Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Neste modo, o celular só faz o sorteio das letras.'
+    // ===== Banco de dados dos jogos (fonte única: grade, busca, filtro e modal) =====
+    const GAMES = [
+        {
+            "url": "/jogos/stop/stop.html",
+            "search": "stop",
+            "playersMin": 2,
+            "modes": "shared",
+            "title": "Stop",
+            "icon": "hand",
+            "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
+            "players": "2+ jogadores",
+            "device": "Juntos",
+            "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Neste modo, o celular só faz o sorteio das letras."
         },
-        '/jogos/acerteotempo/acerteotempo.html': {
-            title: 'Acerte o Tempo',
-            icon: 'timer',
-            bg: 'linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%)',
-            players: '2+ jogadores',
-            device: 'Juntos',
-            description: 'Um tempo entre 0 e 12 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!'
+        {
+            "url": "/jogos/acerteotempo/acerteotempo.html",
+            "search": "acerte o tempo acerteotempo tempo",
+            "playersMin": 2,
+            "modes": "shared",
+            "title": "Acerte o Tempo",
+            "icon": "timer",
+            "bg": "linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%)",
+            "players": "2+ jogadores",
+            "device": "Juntos",
+            "description": "Um tempo entre 0 e 10 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!"
         },
-        '/jogos/corescomdicas/corescomdicas.html': {
-            title: 'Cores com Dicas',
-            icon: 'palette',
-            bg: 'linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)',
-            players: '2 à 10 jogadores',
-            device: 'Juntos ou Online',
-            description: 'Dê dicas com palavras para que os outros jogadores acertem a cor correta no tabuleiro. Quanto mais próximo, mais pontos!'
+        {
+            "url": "/jogos/corescomdicas/corescomdicas.html",
+            "search": "cores com dicas",
+            "playersMin": 2,
+            "modes": "shared each",
+            "comingSoon": true,
+            "title": "Cores com Dicas",
+            "icon": "palette",
+            "bg": "linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)",
+            "players": "2 à 10 jogadores",
+            "device": "Juntos ou Online",
+            "description": "Dê dicas com palavras para que os outros jogadores acertem a cor correta no tabuleiro. Quanto mais próximo, mais pontos!"
         },
-        '/jogos/impostor/impostor.html': {
-            title: 'Impostor',
-            icon: 'user-x',
-            bg: 'linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)',
-            players: '3 à 10 jogadores',
-            device: 'Juntos ou Online',
-            description: 'Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!',
-            updates: [
-                'Novos temas "Disney" e "Teatro Musical".',
-                'No modo "Sem dica", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc.'
+        {
+            "url": "/jogos/impostor/impostor.html",
+            "search": "impostor",
+            "playersMin": 3,
+            "modes": "shared each",
+            "updated": true,
+            "title": "Impostor",
+            "icon": "user-x",
+            "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
+            "players": "3 à 10 jogadores",
+            "device": "Juntos ou Online",
+            "description": "Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!",
+            "updates": [
+                "Novos temas \"Disney\" e \"Teatro Musical\".",
+                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc."
             ]
         },
-        '/jogos/mimica/mimica.html': {
-            title: 'Mímica',
-            icon: 'sparkles',
-            bg: 'linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%)',
-            players: '2+ jogadores',
-            device: 'Juntos',
-            description: 'Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!',
-            updates: [
-                'Novos temas "Disney" e "Teatro Musical".',
-                'Novo modo "Quem acertou, faz a mímica".',
-                'Agora com 3 opções de palavra na hora de fazer a mímica.',
-                'Nova opção de tempo ilimitado.'
+        {
+            "url": "/jogos/mimica/mimica.html",
+            "search": "mímica mimica",
+            "playersMin": 2,
+            "modes": "shared",
+            "updated": true,
+            "title": "Mímica",
+            "icon": "sparkles",
+            "bg": "linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%)",
+            "players": "2+ jogadores",
+            "device": "Juntos",
+            "description": "Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!",
+            "updates": [
+                "Novos temas \"Disney\" e \"Teatro Musical\".",
+                "Novo modo \"Quem acertou, faz a mímica\".",
+                "Agora com 3 opções de palavra na hora de fazer a mímica.",
+                "Nova opção de tempo ilimitado."
             ]
         },
-        '/jogos/eununca/eununca.html': {
-            title: 'Eu Nunca',
-            icon: 'message-circle',
-            bg: 'linear-gradient(135deg, #C77DFF 0%, #FF7EB9 100%)',
-            players: '2+ jogadores',
-            device: 'Juntos',
-            description: 'O jogo clássico de revelações! Diga algo que nunca fez e descubra quem já fez. Prepare-se para rir!'
+        {
+            "url": "/jogos/eununca/eununca.html",
+            "search": "eu nunca",
+            "playersMin": 2,
+            "modes": "shared",
+            "title": "Eu Nunca",
+            "icon": "message-circle",
+            "bg": "linear-gradient(135deg, #C77DFF 0%, #FF7EB9 100%)",
+            "players": "2+ jogadores",
+            "device": "Juntos",
+            "description": "O jogo clássico de revelações! Diga algo que nunca fez e descubra quem já fez. Prepare-se para rir!"
         },
-        '/jogos/codinomes/codinomes.html': {
-            title: 'Codinomes',
-            icon: 'search',
-            bg: 'linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%)',
-            players: '2 à 10 jogadores',
-            device: 'Juntos ou Online',
-            description: 'Dê pistas para sua equipe encontrar as palavras secretas no tabuleiro, mas cuidado para não ajudar o time adversário!'
+        {
+            "url": "/jogos/codinomes/codinomes.html",
+            "search": "codinomes",
+            "playersMin": 2,
+            "modes": "shared each",
+            "title": "Codinomes",
+            "icon": "search",
+            "bg": "linear-gradient(135deg, #4DD0C8 0%, #7B9EFF 100%)",
+            "players": "2 à 10 jogadores",
+            "device": "Juntos ou Online",
+            "description": "Dê pistas para sua equipe encontrar as palavras secretas no tabuleiro, mas cuidado para não ajudar o time adversário!"
         },
-        '/jogos/cidadedorme/cidadedorme.html': {
-            title: 'Cidade Dorme',
-            icon: 'moon',
-            bg: 'linear-gradient(135deg, #6A8EEA 0%, #4DD0C8 100%)',
-            players: '6+ jogadores',
-            device: 'Juntos ou Online',
-            description: 'A cidade dorme, mas o assassino está acordado! Descubra quem está matando os cidadãos antes que seja tarde.'
+        {
+            "url": "/jogos/cidadedorme/cidadedorme.html",
+            "search": "cidade dorme",
+            "playersMin": 6,
+            "modes": "shared each",
+            "title": "Cidade Dorme",
+            "icon": "moon",
+            "bg": "linear-gradient(135deg, #6A8EEA 0%, #4DD0C8 100%)",
+            "players": "6+ jogadores",
+            "device": "Juntos ou Online",
+            "description": "A cidade dorme, mas o assassino está acordado! Descubra quem está matando os cidadãos antes que seja tarde."
         },
-        '/jogos/sintonia/sintonia.html': {
-            title: 'Sintonia',
-            icon: 'activity',
-            bg: 'linear-gradient(135deg, #FFB067 0%, #A8E063 100%)',
-            players: '2+ jogadores',
-            device: 'Juntos ou Online',
-            description: 'Dê uma dica para que sua equipe posicione o ponteiro no espectro entre dois opostos. Comunicação é tudo!'
+        {
+            "url": "/jogos/sintonia/sintonia.html",
+            "search": "sintonia",
+            "playersMin": 2,
+            "modes": "shared each",
+            "title": "Sintonia",
+            "icon": "activity",
+            "bg": "linear-gradient(135deg, #FFB067 0%, #A8E063 100%)",
+            "players": "2+ jogadores",
+            "device": "Juntos ou Online",
+            "description": "Dê uma dica para que sua equipe posicione o ponteiro no espectro entre dois opostos. Comunicação é tudo!"
         },
-        '/jogos/meupar/meupar.html': {
-            title: 'Quem é meu par?',
-            icon: 'users',
-            bg: 'linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)',
-            players: '5+ jogadores',
-            device: 'Juntos ou Online',
-            description: 'Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!',
-            updates: [
-                'Novos temas "Disney" e "Teatro Musical".',
-                'Novo modo "Infiltrado".',
-                'No modo "Sem dica", o impostor agora recebe apenas o tema do jogo.',
-                'Modo Online ativo (em testes).'
+        {
+            "url": "/jogos/meupar/meupar.html",
+            "search": "quem é meu par meupar par",
+            "playersMin": 5,
+            "modes": "shared each",
+            "updated": true,
+            "title": "Quem é meu par?",
+            "icon": "users",
+            "bg": "linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)",
+            "players": "5+ jogadores",
+            "device": "Juntos ou Online",
+            "description": "Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!",
+            "updates": [
+                "Novos temas \"Disney\" e \"Teatro Musical\".",
+                "Novo modo \"Infiltrado\".",
+                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo.",
+                "Modo Online ativo (em testes)."
             ]
         }
-    };
+    ];
+
+    // ===== Grade de jogos gerada a partir de GAMES =====
+    GAMES.forEach((game, i) => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.dataset.game = game.url;
+        card.dataset.title = game.search;
+        card.dataset.playersMin = String(game.playersMin);
+        card.dataset.device = game.modes;
+        card.dataset.emoji = game.icon;
+        card.dataset.bg = CARD_GRADIENTS[i % CARD_GRADIENTS.length];
+        card.innerHTML = `
+            ${game.updated ? '<span class="card-badge-updated">Atualizado</span>' : ''}
+            <div class="card-image" style="background: ${card.dataset.bg};">
+                <i data-lucide="${game.icon}" class="card-icon"></i>
+            </div>
+            <h2 class="card-title">${game.title}</h2>
+        `;
+        card.addEventListener('click', () => openModal(game, card));
+        gamesGrid.appendChild(card);
+    });
+    const cards = gamesGrid.querySelectorAll('.game-card');
+    refreshIcons();
 
     // ===== Estado dos filtros =====
     const filters = {
@@ -382,19 +412,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
 
     // ===== Modal de jogo =====
-    function openModal(card) {
-        const gameUrl = card.dataset.game || '';
+    function openModal(info, card) {
+        const gameUrl = info.url;
 
-        if (gameUrl.includes('corescomdicas')) {
+        if (info.comingSoon) {
             if (comingSoonModal) comingSoonModal.classList.remove('hidden');
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                try { lucide.createIcons(); } catch (e) {}
-            }
+            refreshIcons();
             return;
         }
-
-        const info = GAMES_INFO[gameUrl];
-        if (!info) return;
 
         const bg = card.dataset.bg || info.bg;
 
@@ -444,9 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            try { lucide.createIcons(); } catch (e) {}
-        }
+        refreshIcons();
 
         document.getElementById('modalPlayButton').addEventListener('click', () => {
             window.location.href = gameUrl;
@@ -462,12 +485,6 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.classList.remove('open');
         document.body.style.overflow = '';
     }
-
-    cards.forEach(card => {
-        card.addEventListener('click', () => {
-            openModal(card);
-        });
-    });
 
     modalClose.addEventListener('click', closeModal);
     overlay.addEventListener('click', closeModal);
@@ -514,9 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderDevlog();
         if (devlogModal) {
             devlogModal.classList.remove('hidden');
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                try { lucide.createIcons(); } catch (e) {}
-            }
+            refreshIcons();
         }
     }
 
@@ -553,9 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (feedbackSubmitBtn) {
             feedbackSubmitBtn.disabled = false;
             feedbackSubmitBtn.innerHTML = '<i data-lucide="send"></i> Enviar';
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                try { lucide.createIcons(); } catch (e) {}
-            }
+            refreshIcons();
         }
     }
 
@@ -563,9 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resetFeedbackForm();
         if (feedbackModal) {
             feedbackModal.classList.remove('hidden');
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                try { lucide.createIcons(); } catch (e) {}
-            }
+            refreshIcons();
             setTimeout(() => feedbackMessage && feedbackMessage.focus(), 150);
         }
     }
@@ -614,20 +625,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (!fbDb) {
-            feedbackStatus.textContent = 'Não foi possível conectar. Tente novamente mais tarde.';
-            feedbackStatus.classList.add('show', 'error');
-            feedbackStatus.classList.remove('success');
-            return;
-        }
-
         feedbackSubmitBtn.disabled = true;
         feedbackSubmitBtn.innerHTML = 'Enviando...';
         feedbackStatus.classList.remove('show', 'error', 'success');
         feedbackStatus.textContent = '';
 
         try {
-            await addDoc(collection(fbDb, 'feedback'), {
+            const { db, firestore } = await loadFirebase();
+            await firestore.addDoc(firestore.collection(db, 'feedback'), {
                 tipo: selectedFeedbackType,
                 nome: name || null,
                 email: email || null,
@@ -635,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 versao: SITE_VERSION,
                 userAgent: navigator.userAgent,
                 url: window.location.href,
-                criadoEm: serverTimestamp()
+                criadoEm: firestore.serverTimestamp()
             });
 
             feedbackStatus.textContent = '✓ Enviado! Obrigado pelo feedback.';
@@ -656,9 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
             feedbackStatus.classList.remove('success');
             feedbackSubmitBtn.disabled = false;
             feedbackSubmitBtn.innerHTML = '<i data-lucide="send"></i> Enviar';
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                try { lucide.createIcons(); } catch (e) {}
-            }
+            refreshIcons();
         }
     }
 
@@ -718,108 +721,11 @@ document.addEventListener('DOMContentLoaded', () => {
         noResults.style.display = visibleCount === 0 ? 'block' : 'none';
     }
 
-    // ===== Modal "Apoie ou anuncie aqui" =====
-    function openAdModal() {
-        adOverlay.classList.add('open');
-        adModal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeAdModal() {
-        adOverlay.classList.remove('open');
-        adModal.classList.remove('open');
-        document.body.style.overflow = '';
-
-        adTabs.forEach(t => {
-            const active = t.dataset.adTab === 'advertise';
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        adPanels.forEach(p => {
-            p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise');
-        });
-
-        adCopyBtn.textContent = 'Copiar';
-        adCopyBtn.classList.remove('copied');
-        adCopiedMsg.classList.remove('show');
-        adCopyPixBtn.textContent = 'Copiar chave';
-        adCopyPixBtn.classList.remove('copied');
-        adCopiedPixMsg.classList.remove('show');
-    }
-
-    adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-    adModalClose.addEventListener('click', closeAdModal);
-    adOverlay.addEventListener('click', closeAdModal);
-
-    adTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            adTabs.forEach(t => {
-                const active = t === tab;
-                t.classList.toggle('active', active);
-                t.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            adPanels.forEach(p => {
-                p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab);
-            });
-        });
-    });
-
-    async function copyText(text) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (err) {
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                return true;
-            } catch (e) {
-                document.body.removeChild(textArea);
-                return false;
-            }
-        }
-    }
-
-    function flashCopied(btn, msgEl, originalLabel) {
-        btn.textContent = 'Copiado!';
-        btn.classList.add('copied');
-        msgEl.classList.add('show');
-        setTimeout(() => {
-            btn.textContent = originalLabel;
-            btn.classList.remove('copied');
-            msgEl.classList.remove('show');
-        }, 2200);
-    }
-
-    adCopyBtn.addEventListener('click', async () => {
-        const email = adEmailText.textContent.trim();
-        const ok = await copyText(email);
-        if (ok) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-        else {
-            adCopiedMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedMsg.classList.add('show');
-        }
-    });
-
-    adCopyPixBtn.addEventListener('click', async () => {
-        const pix = adPixText.textContent.trim();
-        const ok = await copyText(pix);
-        if (ok) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-        else {
-            adCopiedPixMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedPixMsg.classList.add('show');
-        }
-    });
 
     // ===== Fecha modais com Esc =====
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeModal();
-            closeAdModal();
             closeDevlog();
             closeFeedback();
             if (comingSoonModal) comingSoonModal.classList.add('hidden');

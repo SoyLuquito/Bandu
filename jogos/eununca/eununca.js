@@ -1,9 +1,14 @@
 // Rally - Eu Nunca (Party Game)
 
+import { refreshIcons, shuffle, createScreenSwitcher } from '../../shared/ui.js';
+import { initApoio } from '../../shared/apoio.js';
+import { registerServiceWorker } from '../../shared/pwa.js';
+
+initApoio();
+registerServiceWorker();
+
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) {
-        lucide.createIcons();
-    }
+    refreshIcons();
 
     // ============================================================
     // BARALHOS
@@ -311,28 +316,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     // NAVEGAÇÃO
     // ============================================================
-    function showScreen(screenKey) {
-        Object.keys(screens).forEach(key => {
-            if (key === screenKey) {
-                screens[key].classList.remove('hidden');
-            } else {
-                screens[key].classList.add('hidden');
-            }
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const showScreen = createScreenSwitcher(screens, { scroll: true });
 
     // ============================================================
     // EMBARALHAR (Fisher-Yates)
     // ============================================================
-    function shuffle(array) {
-        const arr = [...array];
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
-    }
 
     // ============================================================
     // INICIAR BARALHO
@@ -457,123 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ============================================================
-    // MODAL "Apoie ou anuncie aqui"
-    // ============================================================
-    const adBanners = document.querySelectorAll('[data-ad-banner]');
-    const adOverlay = document.getElementById('adOverlay');
-    const adModal = document.getElementById('adModal');
-    const adModalClose = document.getElementById('adModalClose');
-
-    const adTabs = document.querySelectorAll('.ad-tab');
-    const adPanels = document.querySelectorAll('.ad-tab-panel');
-
-    // Anúncio
-    const adEmailText = document.getElementById('adEmailText');
-    const adCopyBtn = document.getElementById('adCopyBtn');
-    const adCopiedMsg = document.getElementById('adCopiedMsg');
-
-    // Apoio
-    const adPixText = document.getElementById('adPixText');
-    const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-    const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
-
-    function openAdModal() {
-        adOverlay.classList.add('open');
-        adModal.classList.add('open');
-    }
-
-    function closeAdModal() {
-        adOverlay.classList.remove('open');
-        adModal.classList.remove('open');
-
-        adTabs.forEach(t => {
-            const active = t.dataset.adTab === 'advertise';
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        adPanels.forEach(p => {
-            p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise');
-        });
-
-        adCopyBtn.textContent = 'Copiar';
-        adCopyBtn.classList.remove('copied');
-        adCopiedMsg.classList.remove('show');
-        adCopyPixBtn.textContent = 'Copiar chave';
-        adCopyPixBtn.classList.remove('copied');
-        adCopiedPixMsg.classList.remove('show');
-    }
-
-    adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-    adModalClose.addEventListener('click', closeAdModal);
-    adOverlay.addEventListener('click', closeAdModal);
-
-    // Troca de abas
-    adTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            adTabs.forEach(t => {
-                const active = t === tab;
-                t.classList.toggle('active', active);
-                t.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            adPanels.forEach(p => {
-                p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab);
-            });
-        });
-    });
-
-    // Função utilitária de cópia com fallback
-    async function copyText(text) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (err) {
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                return true;
-            } catch (e) {
-                document.body.removeChild(textArea);
-                return false;
-            }
-        }
-    }
-
-    function flashCopied(btn, msgEl, originalLabel) {
-        btn.textContent = 'Copiado!';
-        btn.classList.add('copied');
-        msgEl.classList.add('show');
-        setTimeout(() => {
-            btn.textContent = originalLabel;
-            btn.classList.remove('copied');
-            msgEl.classList.remove('show');
-        }, 2200);
-    }
-
-    adCopyBtn.addEventListener('click', async () => {
-        const email = adEmailText.textContent.trim();
-        const ok = await copyText(email);
-        if (ok) {
-            flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-        } else {
-            adCopiedMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedMsg.classList.add('show');
-        }
-    });
-
-    adCopyPixBtn.addEventListener('click', async () => {
-        const pix = adPixText.textContent.trim();
-        const ok = await copyText(pix);
-        if (ok) {
-            flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-        } else {
-            adCopiedPixMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-            adCopiedPixMsg.classList.add('show');
-        }
-    });
 
     console.log('🎉 Eu Nunca carregado com sucesso!');
 });

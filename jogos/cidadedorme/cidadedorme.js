@@ -1,34 +1,33 @@
 // Rally - Cidade Dorme (Party Game)
 // Modo Online (cada um no seu) + Modo Local (1 dispositivo)
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import {
-    getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
-    onSnapshot, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-import {
-    getAuth, signInAnonymously, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { initApoio } from '../../shared/apoio.js';
+import { registerServiceWorker } from '../../shared/pwa.js';
+import { loadFirebase, signInAnon } from '../../shared/firebase.js';
 
-// ============================================================
-// FIREBASE
-// ============================================================
-const firebaseConfig = {
-    apiKey: "AIzaSyBtTEr0O_CY1fwINvPyDAR0XxC2Y8P-abU",
-    authDomain: "rally-ae562.firebaseapp.com",
-    projectId: "rally-ae562",
-    storageBucket: "rally-ae562.firebasestorage.app",
-    messagingSenderId: "901583949711",
-    appId: "1:901583949711:web:55361fdf42a828bf6305fa",
-    measurementId: "G-NELGBWXQ81"
-};
+initApoio();
+registerServiceWorker();
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
+// Firebase sob demanda: o SDK só baixa ao entrar no modo online.
+let db = null;
+let auth = null;
+let doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp;
+let firebaseReady = null;
+function ensureFirebase() {
+    if (!firebaseReady) {
+        firebaseReady = loadFirebase().then((fb) => {
+            db = fb.db;
+            auth = fb.auth;
+            ({ doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } = fb.firestore);
+            fb.authFns.onAuthStateChanged(auth, onAuthUser);
+        });
+    }
+    return firebaseReady;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 });
 
 // ============================================================
@@ -36,7 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 const MAX_PLAYERS = 10;
 const MIN_PLAYERS = 4;
-const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const CODE_LENGTH = 6;
 
 function maxAssassinosPara(jogadores) {
@@ -69,7 +67,7 @@ const state = {
     },
 
     local: {
-        players: [],
+        players: savedPlayerNames().slice(0, MAX_PLAYERS).map(nome => ({ nome, vivo: true })),
         config: { assassinos: 1, temAnjo: true },
         currentRound: 0,
         fase: 'config',
@@ -116,30 +114,8 @@ function hideLoading() {
 // ============================================================
 // UTILITÁRIOS
 // ============================================================
-function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
 
-function generateRoomCode() {
-    let code = '';
-    for (let i = 0; i < CODE_LENGTH; i++) {
-        code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    }
-    return code;
-}
-
-function showScreen(key) {
-    Object.keys(screens).forEach(k => {
-        if (k === key) screens[k].classList.remove('hidden');
-        else screens[k].classList.add('hidden');
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+const showScreen = createScreenSwitcher(screens);
 
 function getPlayersArray(roomData) {
     if (!roomData || !roomData.jogadores) return [];
@@ -207,7 +183,7 @@ function subtituloPapel(papel) {
 // ============================================================
 // AUTENTICAÇÃO
 // ============================================================
-onAuthStateChanged(auth, (user) => {
+function onAuthUser(user) {
     if (user) {
         state.online.uid = user.uid;
         if (state.online.pendingAction) {
@@ -217,16 +193,12 @@ onAuthStateChanged(auth, (user) => {
             else if (act.type === 'join') doJoinRoom(act.code, act.name);
         }
     }
-});
+}
 
 async function ensureAuth() {
-    if (auth.currentUser) {
-        state.online.uid = auth.currentUser.uid;
-        return true;
-    }
     try {
-        const cred = await signInAnonymously(auth);
-        state.online.uid = cred.user.uid;
+        await ensureFirebase();
+        state.online.uid = await signInAnon();
         return true;
     } catch (e) {
         alert('Erro de autenticação. Verifique se o login anônimo está ativado no Firebase.');
@@ -239,7 +211,7 @@ async function ensureAuth() {
 // MODAL DE NOME
 // ============================================================
 function askName(callback) {
-    nameInput.value = '';
+    nameInput.value = savedMyName();
     nameModal.classList.remove('hidden');
     setTimeout(() => nameInput.focus(), 100);
 
@@ -253,7 +225,7 @@ function askName(callback) {
     const onConfirm = () => {
         const v = nameInput.value.trim();
         if (!v) { nameInput.focus(); return; }
-        cleanup();
+        rememberMyName(v); cleanup();
         callback(v);
     };
     const onCancel = () => { cleanup(); callback(null); };
@@ -302,12 +274,13 @@ function renderLocalConfig() {
     showScreen('configLocal');
     const L = state.local;
 
+    rememberPlayerNames(L.players.map(p => p.nome));
     const list = document.getElementById('localPlayerList');
     list.innerHTML = '';
     L.players.forEach((p, i) => {
         const li = document.createElement('li');
         li.className = 'tag-item';
-        li.innerHTML = `<span>${p.nome}</span><button type="button">&times;</button>`;
+        li.innerHTML = `<span>${escapeHtml(p.nome)}</span><button type="button">&times;</button>`;
         li.querySelector('button').addEventListener('click', () => {
             if (state.gameMode !== 'local') return;
             L.players.splice(i, 1);
@@ -335,7 +308,7 @@ function renderLocalConfig() {
     const startBtn = document.getElementById('localStartBtn');
     startBtn.disabled = L.players.length < MIN_PLAYERS;
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('localAddPlayerBtn').addEventListener('click', () => {
@@ -455,7 +428,7 @@ function renderLocalRole() {
     const iconWrap = document.getElementById('roleIconWrap');
     iconWrap.className = 'role-icon-wrap';
     iconWrap.innerHTML = '<i data-lucide="eye-off"></i>';
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 
     const confirmBtn = document.getElementById('roleConfirmBtn');
     confirmBtn.innerHTML = '<i data-lucide="eye"></i> Revelar';
@@ -478,10 +451,10 @@ function renderLocalRole() {
 
             iconWrap.className = 'role-icon-wrap ' + player.papel;
             iconWrap.innerHTML = `<i data-lucide="${iconePapel(player.papel)}"></i>`;
-            if (window.lucide) lucide.createIcons();
+            refreshIcons();
 
             newBtn.innerHTML = '<i data-lucide="arrow-right"></i> Entendi';
-            if (window.lucide) lucide.createIcons();
+            refreshIcons();
         } else {
             L.revealed = false;
             L.passandoIndex++;
@@ -489,7 +462,7 @@ function renderLocalRole() {
         }
     });
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderLocalReadyToStart() {
@@ -503,7 +476,7 @@ function renderLocalReadyToStart() {
     const iconWrap = document.getElementById('roleIconWrap');
     iconWrap.className = 'role-icon-wrap';
     iconWrap.innerHTML = '<i data-lucide="moon"></i>';
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 
     const confirmBtn = document.getElementById('roleConfirmBtn');
     confirmBtn.innerHTML = '<i data-lucide="play"></i> Iniciar Partida';
@@ -519,7 +492,7 @@ function renderLocalReadyToStart() {
     const counter = document.getElementById('roleCounter');
     if (counter) counter.classList.add('hidden');
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function startLocalNight() {
@@ -602,7 +575,7 @@ function renderLocalNightStep() {
             renderLocalNightStep();
         });
         actionArea.appendChild(btn);
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -652,7 +625,7 @@ function renderLocalNightStep() {
         });
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderTargetGrid(container, alvos, onPick) {
@@ -678,10 +651,10 @@ function advanceLocalNight() {
 function showInvestigateModal(alvoNome, ehAssassino) {
     const el = document.getElementById('investigateResult');
     el.innerHTML = ehAssassino
-        ? `<strong>${alvoNome}</strong> é o <span style="color:#FA5252">ASSASSINO!</span>`
-        : `<strong>${alvoNome}</strong> é inocente.`;
+        ? `<strong>${escapeHtml(alvoNome)}</strong> é o <span style="color:#FA5252">ASSASSINO!</span>`
+        : `<strong>${escapeHtml(alvoNome)}</strong> é inocente.`;
     document.getElementById('investigateModal').classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('investigateCloseBtn').addEventListener('click', () => {
@@ -867,10 +840,10 @@ function resolveLocalNight() {
     if (vitimaIdx !== null && vitimaIdx !== undefined) {
         const vitima = L.players[vitimaIdx];
         if (protegida) {
-            eventos.push({ tipo: 'salvo', texto: `Tentaram matar <strong>${vitima.nome}</strong>, mas o anjo protegeu.` });
+            eventos.push({ tipo: 'salvo', texto: `Tentaram matar <strong>${escapeHtml(vitima.nome)}</strong>, mas o anjo protegeu.` });
         } else {
             vitima.vivo = false;
-            eventos.push({ tipo: 'morte', texto: `<strong>${vitima.nome}</strong> foi assassinado durante a noite.` });
+            eventos.push({ tipo: 'morte', texto: `<strong>${escapeHtml(vitima.nome)}</strong> foi assassinado durante a noite.` });
         }
     } else {
         eventos.push({ tipo: 'info', texto: 'A noite passou em paz. Ninguém foi atacado.' });
@@ -965,7 +938,7 @@ function renderLocalVoteStep() {
 
     document.getElementById('voteProgress').innerText = `Votando: ${L.votoIndex + 1} / ${L.ordemVoto.length}`;
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function advanceLocalVote() {
@@ -998,7 +971,7 @@ function resolveLocalVote() {
         L.players[maisVotado].vivo = false;
         eventos.push({
             tipo: 'morte',
-            texto: `<strong>${L.players[maisVotado].nome}</strong> foi expulso da cidade (era <strong>${L.players[maisVotado].papel}</strong>).`
+            texto: `<strong>${escapeHtml(L.players[maisVotado].nome)}</strong> foi expulso da cidade (era <strong>${L.players[maisVotado].papel}</strong>).`
         });
     } else {
         eventos.push({ tipo: 'info', texto: 'A votação empatou. Ninguém foi expulso.' });
@@ -1051,7 +1024,7 @@ function renderLocalRoundResult() {
 
     document.getElementById('roundResultTitle').innerText = 'Fim da rodada';
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function renderLocalGameOver() {
@@ -1080,7 +1053,7 @@ function renderLocalGameOver() {
         const line = document.createElement('div');
         line.className = 'result-line';
         line.innerHTML = `
-            <span class="label">${p.nome}</span>
+            <span class="label">${escapeHtml(p.nome)}</span>
             <span class="value ${p.papel}">${p.papel}</span>
         `;
         reveal.appendChild(line);
@@ -1092,7 +1065,7 @@ function renderLocalGameOver() {
     if (window.confetti && vencedor === 'cidade') {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ============================================================
@@ -1352,7 +1325,7 @@ function renderLobby() {
         const li = document.createElement('li');
         li.className = 'player-item' + (p.uid === room.criadorId ? ' host' : '');
         li.innerHTML = `
-            <span>${p.nome}${p.uid === room.criadorId ? ' 👑' : ''}</span>
+            <span>${escapeHtml(p.nome)}${p.uid === room.criadorId ? ' 👑' : ''}</span>
             <span class="player-ready ${p.pronto ? 'ready' : 'not-ready'}">${p.pronto ? 'Pronto' : 'Aguardando'}</span>
         `;
         list.appendChild(li);
@@ -1381,7 +1354,7 @@ function renderLobby() {
         }
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 function setChipActive(groupId, value) {
@@ -1498,7 +1471,7 @@ function renderRole() {
     if (me.viuPapel) confirmBtn.classList.add('hidden');
     else confirmBtn.classList.remove('hidden');
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 document.getElementById('roleConfirmBtn').addEventListener('click', async () => {
@@ -1553,7 +1526,7 @@ function renderNight() {
             await updateDoc(state.online.roomRef, { [`jogadores.${state.online.uid}.prontoDia`]: true });
         });
         renderNightCounter();
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -1563,7 +1536,7 @@ function renderNight() {
         actionArea.innerHTML = '';
         renderAssassinoActions(actionArea, subtitle, waitingMsg, me);
         renderNightCounter();
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -1574,7 +1547,7 @@ function renderNight() {
                 subtitle.innerText = 'Você já investigou';
                 const div = document.createElement('div');
                 div.className = 'day-event info';
-                div.innerHTML = `<strong>${noite.detetiveInvestigou.alvoNome}</strong> é <strong>${noite.detetiveInvestigou.resultado === 'assassino' ? 'o ASSASSINO!' : 'inocente'}</strong>.`;
+                div.innerHTML = `<strong>${escapeHtml(noite.detetiveInvestigou.alvoNome)}</strong> é <strong>${noite.detetiveInvestigou.resultado === 'assassino' ? 'o ASSASSINO!' : 'inocente'}</strong>.`;
                 actionArea.appendChild(div);
                 waitingMsg.classList.remove('hidden');
             } else {
@@ -1609,7 +1582,7 @@ function renderNight() {
         });
         actionArea.appendChild(grid);
         renderNightCounter();
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 
@@ -1639,7 +1612,7 @@ function renderNight() {
         });
         actionArea.appendChild(grid);
         renderNightCounter();
-        if (window.lucide) lucide.createIcons();
+        refreshIcons();
         return;
     }
 }
@@ -1659,7 +1632,7 @@ function renderAssassinoActions(actionArea, subtitle, waitingMsg, me) {
         infoDiv.className = 'day-event info';
         infoDiv.innerHTML = souMatador
             ? '<strong>É a sua vez de matar!</strong>'
-            : `O matador desta noite é <strong>${room.jogadores[matadorUid]?.nome || '?'}</strong>`;
+            : `O matador desta noite é <strong>${escapeHtml(room.jogadores[matadorUid]?.nome || '?')}</strong>`;
         actionArea.appendChild(infoDiv);
     }
 
@@ -1673,7 +1646,7 @@ function renderAssassinoActions(actionArea, subtitle, waitingMsg, me) {
         if (sugestoesOutros.length > 0 && !jaEscolheu) {
             const sugDiv = document.createElement('div');
             sugDiv.className = 'day-event info';
-            sugDiv.innerHTML = `<strong>Sugestão:</strong> ${sugestoesOutros.join(', ')}`;
+            sugDiv.innerHTML = `<strong>Sugestão:</strong> ${sugestoesOutros.map(escapeHtml).join(', ')}`;
             actionArea.appendChild(sugDiv);
         }
 
@@ -1818,9 +1791,9 @@ async function resolveNight() {
 
     if (vitimaId && !protegida) {
         jogadoresAtualizados[vitimaId].vivo = false;
-        eventos.push({ tipo: 'morte', texto: `<strong>${jogadoresAtualizados[vitimaId].nome}</strong> foi assassinado durante a noite.` });
+        eventos.push({ tipo: 'morte', texto: `<strong>${escapeHtml(jogadoresAtualizados[vitimaId].nome)}</strong> foi assassinado durante a noite.` });
     } else if (vitimaId && protegida) {
-        eventos.push({ tipo: 'salvo', texto: `Tentaram matar <strong>${jogadoresAtualizados[vitimaId].nome}</strong>, mas o anjo protegeu.` });
+        eventos.push({ tipo: 'salvo', texto: `Tentaram matar <strong>${escapeHtml(jogadoresAtualizados[vitimaId].nome)}</strong>, mas o anjo protegeu.` });
     } else {
         eventos.push({ tipo: 'info', texto: 'A noite passou em paz. Ninguém foi atacado.' });
     }
@@ -1949,12 +1922,12 @@ function renderVote() {
             const alvoNome = alvo === 'skip' ? '— (pulou)' : (room.jogadores[alvo]?.nome || '?');
             const div = document.createElement('div');
             div.className = 'day-event info';
-            div.innerHTML = `<strong>${voterNome}</strong> votou em <strong>${alvoNome}</strong>`;
+            div.innerHTML = `<strong>${escapeHtml(voterNome)}</strong> votou em <strong>${escapeHtml(alvoNome)}</strong>`;
             logEl.appendChild(div);
         });
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 async function resolveVote() {
@@ -1982,7 +1955,7 @@ async function resolveVote() {
     const eventos = [];
     if (maisVotado) {
         jogadoresAtualizados[maisVotado].vivo = false;
-        eventos.push({ tipo: 'morte', texto: `<strong>${jogadoresAtualizados[maisVotado].nome}</strong> foi expulso da cidade (era <strong>${jogadoresAtualizados[maisVotado].papel}</strong>).` });
+        eventos.push({ tipo: 'morte', texto: `<strong>${escapeHtml(jogadoresAtualizados[maisVotado].nome)}</strong> foi expulso da cidade (era <strong>${jogadoresAtualizados[maisVotado].papel}</strong>).` });
     } else {
         eventos.push({ tipo: 'info', texto: 'A votação empatou. Ninguém foi expulso.' });
     }
@@ -2052,7 +2025,7 @@ function renderRoundResult() {
         waitMsg.classList.remove('hidden');
     }
 
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ---- FIM DE JOGO ----
@@ -2083,7 +2056,7 @@ function renderGameOver() {
         const line = document.createElement('div');
         line.className = 'result-line';
         line.innerHTML = `
-            <span class="label">${p.nome}</span>
+            <span class="label">${escapeHtml(p.nome)}</span>
             <span class="value ${p.papel || 'cidadao'}">${p.papel || '—'}</span>
         `;
         reveal.appendChild(line);
@@ -2102,7 +2075,7 @@ function renderGameOver() {
     if (window.confetti && vencedor === 'cidade') {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 // ============================================================
@@ -2185,7 +2158,7 @@ function cleanupAndHome() {
     document.getElementById('joinCodeInput').value = '';
 
     showScreen('home');
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
 }
 
 window.addEventListener('beforeunload', () => {
@@ -2200,116 +2173,5 @@ window.addEventListener('beforeunload', () => {
 });
 
 // ============================================================
-// MODAL "Apoie ou anuncie aqui"
-// ============================================================
-const adBanners = document.querySelectorAll('[data-ad-banner]');
-const adOverlay = document.getElementById('adOverlay');
-const adModal = document.getElementById('adModal');
-const adModalClose = document.getElementById('adModalClose');
-
-const adTabs = document.querySelectorAll('.ad-tab');
-const adPanels = document.querySelectorAll('.ad-tab-panel');
-
-const adEmailText = document.getElementById('adEmailText');
-const adCopyBtn = document.getElementById('adCopyBtn');
-const adCopiedMsg = document.getElementById('adCopiedMsg');
-
-const adPixText = document.getElementById('adPixText');
-const adCopyPixBtn = document.getElementById('adCopyPixBtn');
-const adCopiedPixMsg = document.getElementById('adCopiedPixMsg');
-
-function openAdModal() {
-    adOverlay.classList.add('open');
-    adModal.classList.add('open');
-}
-
-function closeAdModal() {
-    adOverlay.classList.remove('open');
-    adModal.classList.remove('open');
-
-    adTabs.forEach(t => {
-        const active = t.dataset.adTab === 'advertise';
-        t.classList.toggle('active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    adPanels.forEach(p => {
-        p.classList.toggle('hidden', p.dataset.adPanel !== 'advertise');
-    });
-
-    adCopyBtn.textContent = 'Copiar';
-    adCopyBtn.classList.remove('copied');
-    adCopiedMsg.classList.remove('show');
-    adCopyPixBtn.textContent = 'Copiar chave';
-    adCopyPixBtn.classList.remove('copied');
-    adCopiedPixMsg.classList.remove('show');
-}
-
-adBanners.forEach(btn => btn.addEventListener('click', openAdModal));
-adModalClose.addEventListener('click', closeAdModal);
-adOverlay.addEventListener('click', closeAdModal);
-
-adTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        adTabs.forEach(t => {
-            const active = t === tab;
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        adPanels.forEach(p => {
-            p.classList.toggle('hidden', p.dataset.adPanel !== tab.dataset.adTab);
-        });
-    });
-});
-
-async function copyText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch (err) {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        document.body.appendChild(textArea);
-        textArea.select();
-        try {
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            return true;
-        } catch (e) {
-            document.body.removeChild(textArea);
-            return false;
-        }
-    }
-}
-
-function flashCopied(btn, msgEl, originalLabel) {
-    btn.textContent = 'Copiado!';
-    btn.classList.add('copied');
-    msgEl.classList.add('show');
-    setTimeout(() => {
-        btn.textContent = originalLabel;
-        btn.classList.remove('copied');
-        msgEl.classList.remove('show');
-    }, 2200);
-}
-
-adCopyBtn.addEventListener('click', async () => {
-    const email = adEmailText.textContent.trim();
-    const ok = await copyText(email);
-    if (ok) flashCopied(adCopyBtn, adCopiedMsg, 'Copiar');
-    else {
-        adCopiedMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-        adCopiedMsg.classList.add('show');
-    }
-});
-
-adCopyPixBtn.addEventListener('click', async () => {
-    const pix = adPixText.textContent.trim();
-    const ok = await copyText(pix);
-    if (ok) flashCopied(adCopyPixBtn, adCopiedPixMsg, 'Copiar chave');
-    else {
-        adCopiedPixMsg.textContent = 'Não foi possível copiar. Selecione manualmente.';
-        adCopiedPixMsg.classList.add('show');
-    }
-});
 
 console.log('🎉 Cidade Dorme carregado!');
