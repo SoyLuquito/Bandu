@@ -18,16 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     // ★ VERSÃO DO SITE — atualize esta string a cada deploy ★
     // ============================================================
-    const SITE_VERSION = 'v0.5.0';
+    const SITE_VERSION = 'v1.0.0';
 
     // ============================================================
     // ★ DEVLOG — últimas atualizações (mais recente no topo) ★
     // ============================================================
     const DEVLOG = [
         {
-            version: 'v0.5.0',
-            date: '30/12/2026',
+            version: 'v1.0.0',
+            date: '31/12/2026',
             items: [
+                '🎉 Rally 1.0! Dez jogos jogáveis, sete com modo Online — e nenhum "em breve".',
                 'Rally mais rápido: código compartilhado entre os jogos, carregamento mais leve e modo online só baixa o necessário ao entrar.',
                 'Agora dá para instalar o Rally na tela inicial e jogar os modos locais sem internet.',
                 'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.',
@@ -36,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
                 'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.',
                 'Cores com Dicas chegou: tabuleiro de 480 cores, dica de uma palavra e depois de duas, no modo Juntos.',
-                'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
+                'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.',
+                'Fundo de ondas novo, contínuo e animado em todas as telas, e o site se atualiza sozinho quando sai versão nova.'
             ]
         },
         {
