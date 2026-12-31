@@ -30,7 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
             items: [
                 'Rally mais rápido: código compartilhado entre os jogos, carregamento mais leve e modo online só baixa o necessário ao entrar.',
                 'Agora dá para instalar o Rally na tela inicial e jogar os modos locais sem internet.',
-                'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.'
+                'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.',
+                'Impostor e Quem é meu par?: personagens agora trazem a obra junto (ex.: Simba (O Rei Leão)), como já era no Teatro Musical.',
+                'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".'
             ]
         },
         {
@@ -254,7 +256,8 @@ document.addEventListener('DOMContentLoaded', () => {
             "description": "Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!",
             "updates": [
                 "Novos temas \"Disney\" e \"Teatro Musical\".",
-                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc."
+                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc.",
+                "Personagens com a obra junto e futebol com dicas por país."
             ]
         },
         {
@@ -273,7 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Novos temas \"Disney\" e \"Teatro Musical\".",
                 "Novo modo \"Quem acertou, faz a mímica\".",
                 "Agora com 3 opções de palavra na hora de fazer a mímica.",
-                "Nova opção de tempo ilimitado."
+                "Nova opção de tempo ilimitado.",
+                "Personagens Marvel & DC agora mostram a obra, igual Disney e Teatro Musical."
             ]
         },
         {
@@ -340,7 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Novos temas \"Disney\" e \"Teatro Musical\".",
                 "Novo modo \"Infiltrado\".",
                 "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo.",
-                "Modo Online ativo (em testes)."
+                "Modo Online ativo (em testes).",
+                "Personagens com a obra junto e futebol com dicas por país."
             ]
         }
     ];

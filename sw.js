@@ -2,7 +2,7 @@
 // Cache da "casca" do site para instalar na tela inicial e jogar os modos
 // locais sem internet. Ao publicar uma versão nova, suba o número abaixo
 // junto com o SITE_VERSION do index.js para trocar o cache.
-const CACHE = 'rally-v0.5.0';
+const CACHE = 'rally-v0.5.0-2';
 const ASSETS = [
     "./",
     "./index.html",

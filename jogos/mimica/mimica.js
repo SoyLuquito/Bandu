@@ -126,19 +126,29 @@ document.addEventListener('DOMContentLoaded', () => {
             "Minha Mãe é uma Peça", "Auto da Compadecida"
         ],
         marvelDC: [
-            "Homem-Aranha", "Homem de Ferro", "Capitão América", "Thor", "Hulk", "Doutor Estranho",
-            "Pantera Negra", "Wolverine", "Deadpool", "Demolidor",
-            "Feiticeira Escarlate", "Visão", "Homem-Formiga", "Gavião Arqueiro", "Viúva Negra",
-            "Senhor das Estrelas", "Groot", "Falcão", "Motoqueiro Fantasma",
-            "Batman", "Superman", "Mulher-Maravilha", "Flash", "Aquaman",
-            "Lanterna Verde", "Ciborgue", "Shazam", "Supergirl", "Robin", "Arqueiro Verde",
-            "Caçador de Marte", "Ravena", "Estelar", "Mutano", "Canário Negro", "Zatanna",
-            "Thanos", "Loki", "Duende Verde", "Doutor Destino", "Magneto",
-            "Venom", "Ultron", "Kang", "Caveira Vermelha",
-            "Killmonger", "Mysterio", "Abutre", "Rei do Crime", "Dormammu", "Galactus",
-            "Coringa", "Lex Luthor", "Arlequina", "Charada",
-            "Pinguim", "Duas-Caras", "Bane", "Espantalho",
-            "Sinestro", "Brainiac", "General Zod", "Mulher-Leopardo", "Adão Negro", "Sr. Frio", "Gorila Grodd"
+            // PERSONAGENS (com subtítulo da obra)
+            { word: "Homem-Aranha", subtitle: "Marvel" }, { word: "Homem de Ferro", subtitle: "Vingadores" }, { word: "Capitão América", subtitle: "Vingadores" },
+            { word: "Thor", subtitle: "Vingadores" }, { word: "Hulk", subtitle: "Vingadores" }, { word: "Doutor Estranho", subtitle: "Vingadores" },
+            { word: "Pantera Negra", subtitle: "Vingadores" }, { word: "Wolverine", subtitle: "X-Men" }, { word: "Deadpool", subtitle: "X-Men" },
+            { word: "Demolidor", subtitle: "Marvel" }, { word: "Feiticeira Escarlate", subtitle: "Vingadores" }, { word: "Visão", subtitle: "Vingadores" },
+            { word: "Homem-Formiga", subtitle: "Vingadores" }, { word: "Gavião Arqueiro", subtitle: "Vingadores" }, { word: "Viúva Negra", subtitle: "Vingadores" },
+            { word: "Senhor das Estrelas", subtitle: "Guardiões da Galáxia" }, { word: "Groot", subtitle: "Guardiões da Galáxia" }, { word: "Falcão", subtitle: "Vingadores" },
+            { word: "Motoqueiro Fantasma", subtitle: "Marvel" }, { word: "Batman", subtitle: "Batman" }, { word: "Superman", subtitle: "Superman" },
+            { word: "Mulher-Maravilha", subtitle: "Mulher-Maravilha" }, { word: "Flash", subtitle: "Flash" }, { word: "Aquaman", subtitle: "Aquaman" },
+            { word: "Lanterna Verde", subtitle: "Lanterna Verde" }, { word: "Ciborgue", subtitle: "Liga da Justiça" }, { word: "Shazam", subtitle: "Shazam" },
+            { word: "Supergirl", subtitle: "Superman" }, { word: "Robin", subtitle: "Batman" }, { word: "Arqueiro Verde", subtitle: "DC" },
+            { word: "Caçador de Marte", subtitle: "Liga da Justiça" }, { word: "Ravena", subtitle: "Jovens Titãs" }, { word: "Estelar", subtitle: "Jovens Titãs" },
+            { word: "Mutano", subtitle: "Jovens Titãs" }, { word: "Canário Negro", subtitle: "DC" }, { word: "Zatanna", subtitle: "DC" },
+            { word: "Thanos", subtitle: "Vingadores" }, { word: "Loki", subtitle: "Thor" }, { word: "Duende Verde", subtitle: "Homem-Aranha" },
+            { word: "Doutor Destino", subtitle: "Quarteto Fantástico" }, { word: "Magneto", subtitle: "X-Men" }, { word: "Venom", subtitle: "Homem-Aranha" },
+            { word: "Ultron", subtitle: "Vingadores" }, { word: "Kang", subtitle: "Vingadores" }, { word: "Caveira Vermelha", subtitle: "Capitão América" },
+            { word: "Killmonger", subtitle: "Pantera Negra" }, { word: "Mysterio", subtitle: "Homem-Aranha" }, { word: "Abutre", subtitle: "Homem-Aranha" },
+            { word: "Rei do Crime", subtitle: "Demolidor" }, { word: "Dormammu", subtitle: "Doutor Estranho" }, { word: "Galactus", subtitle: "Quarteto Fantástico" },
+            { word: "Coringa", subtitle: "Batman" }, { word: "Lex Luthor", subtitle: "Superman" }, { word: "Arlequina", subtitle: "Batman" },
+            { word: "Charada", subtitle: "Batman" }, { word: "Pinguim", subtitle: "Batman" }, { word: "Duas-Caras", subtitle: "Batman" },
+            { word: "Bane", subtitle: "Batman" }, { word: "Espantalho", subtitle: "O Mágico de Oz" }, { word: "Sinestro", subtitle: "Lanterna Verde" },
+            { word: "Brainiac", subtitle: "Liga da Justiça" }, { word: "General Zod", subtitle: "Superman" }, { word: "Mulher-Leopardo", subtitle: "Mulher-Maravilha" },
+            { word: "Adão Negro", subtitle: "Shazam" }, { word: "Sr. Frio", subtitle: "Batman" }, { word: "Gorila Grodd", subtitle: "Flash" }
         ],
         disney: [
             // PERSONAGENS (com subtítulo do filme)
