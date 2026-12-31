@@ -173,14 +173,111 @@ function pontosMestre(melhorDistancia) {
     return 0;
 }
 
-function renderTicks(bar) {
-    bar.innerHTML = '';
-    for (let i = 0; i <= 10; i++) {
-        const tick = document.createElement('div');
-        tick.className = 'spectrum-tick' + (i % 5 === 0 ? ' major' : '');
-        tick.style.left = (i * 10) + '%';
-        bar.appendChild(tick);
+// Mostrador semicircular estilo Wavelength: posicao 0 = esquerda, 10 = direita.
+// O leque colorido mostra as faixas de pontos ao redor do alvo
+// (3 no centro, 2 e 1 nas laterais), como no jogo de tabuleiro.
+const DIAL_CX = 160, DIAL_CY = 176;
+function dialPolar(pos, r) {
+    const ang = (180 - pos * 18) * Math.PI / 180;
+    return [DIAL_CX + r * Math.cos(ang), DIAL_CY - r * Math.sin(ang)];
+}
+function dialWedge(fromPos, toPos, rIn, rOut) {
+    const [x1, y1] = dialPolar(fromPos, rOut);
+    const [x2, y2] = dialPolar(toPos, rOut);
+    const [x3, y3] = dialPolar(toPos, rIn);
+    const [x4, y4] = dialPolar(fromPos, rIn);
+    const large = (toPos - fromPos) * 18 > 180 ? 1 : 0;
+    return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rOut},${rOut} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rIn},${rIn} 0 ${large} 0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
+}
+function drawDial(id, { target = null, pointer = null, pins = [] } = {}) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let svg = '<svg viewBox="0 0 320 198" role="img" aria-label="Espectro">';
+    // face do semicirculo
+    svg += '<path d="M12,176 A148,148 0 0 1 308,176 Z" fill="#FFFDF6" stroke="#123E57" stroke-width="9"/>';
+    // leque de pontos ao redor do alvo
+    if (target !== null && target !== undefined) {
+        const zones = [
+            { half: 1.0, color: '#FFD43B', label: '1', labelOff: 0.8 },
+            { half: 0.6, color: '#74C0FC', label: '2', labelOff: 0.45 },
+            { half: 0.3, color: '#FF922B', label: '3', labelOff: 0 },
+        ];
+        zones.forEach(z => {
+            const from = Math.max(0, target - z.half);
+            const to = Math.min(10, target + z.half);
+            svg += `<path d="${dialWedge(from, to, 60, 140)}" fill="${z.color}"/>`;
+        });
+        zones.forEach(z => {
+            const offs = z.labelOff === 0 ? [0] : [-z.labelOff, z.labelOff];
+            offs.forEach(off => {
+                const pos = target + off;
+                if (pos < 0.15 || pos > 9.85) return;
+                const [x, y] = dialPolar(pos, 127);
+                svg += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#123E57">${z.label}</text>`;
+            });
+        });
     }
+    // marcas de 0 a 10
+    for (let i = 0; i <= 10; i++) {
+        const [x1, y1] = dialPolar(i, 139);
+        const [x2, y2] = dialPolar(i, i % 5 === 0 ? 128 : 133);
+        svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(18,62,87,0.35)" stroke-width="${i % 5 === 0 ? 2.5 : 1.5}"/>`;
+    }
+    // pinos dos palpites (revelacao)
+    pins.forEach(pin => {
+        const color = pin.pts >= 2 ? '#2F9E44' : (pin.pts === 1 ? '#E8A100' : '#FA5252');
+        const [x, y] = dialPolar(pin.pos, 132);
+        svg += `<line x1="${DIAL_CX}" y1="${DIAL_CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
+        const [lx, ly] = dialPolar(pin.pos, 102);
+        svg += `<g><rect x="${(lx - 19).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="38" height="18" rx="9" fill="#FFFFFF" stroke="${color}" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#123E57">${pin.label}</text></g>`;
+    });
+    // ponteiro (palpite)
+    if (pointer !== null && pointer !== undefined) {
+        const [x, y] = dialPolar(pointer, 134);
+        svg += `<line x1="${DIAL_CX}" y1="${DIAL_CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#12B5A5" stroke-width="9" stroke-linecap="round"/>`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#12B5A5" stroke="#FFFFFF" stroke-width="3"/>`;
+    }
+    // base do aparelho + eixo vermelho
+    svg += '<rect x="0" y="170" width="320" height="24" rx="9" fill="#123E57"/>';
+    svg += `<circle cx="${DIAL_CX}" cy="${DIAL_CY}" r="21" fill="#FA5252" stroke="#FFFFFF" stroke-width="3"/>`;
+    svg += `<circle cx="${DIAL_CX}" cy="${DIAL_CY}" r="6" fill="#C92A2A"/>`;
+    svg += '</svg>';
+    el.innerHTML = svg;
+}
+
+// Ponteiro arrastavel do palpite: arrastar ou tocar no semicirculo.
+function setupGuessDial(onConfirm) {
+    const wrap = document.getElementById('guessDial');
+    wrap.dataset.pos = '5';
+    drawDial('guessDial', { pointer: 5 });
+    updateCoordsLabel(5);
+
+    const confirmBtn = document.getElementById('guessConfirmBtn');
+    const newConfirm = confirmBtn.cloneNode(true);
+    confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+    newConfirm.addEventListener('click', () => onConfirm(parseFloat(wrap.dataset.pos || '5')));
+
+    let dragging = false;
+    const setFromEvent = (e) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width * 320;
+        const y = (e.clientY - rect.top) / rect.height * 198;
+        let ang = Math.atan2(DIAL_CY - y, x - DIAL_CX) * 180 / Math.PI;
+        ang = Math.max(0, Math.min(180, ang));
+        const val = (180 - ang) / 18;
+        wrap.dataset.pos = val.toFixed(2);
+        drawDial('guessDial', { pointer: val });
+        updateCoordsLabel(val);
+    };
+    wrap.onpointerdown = (e) => {
+        dragging = true;
+        wrap.setPointerCapture?.(e.pointerId);
+        setFromEvent(e);
+        e.preventDefault();
+    };
+    wrap.onpointermove = (e) => { if (dragging) setFromEvent(e); };
+    wrap.onpointerup = () => { dragging = false; };
+    wrap.onpointercancel = () => { dragging = false; };
 }
 
 function applyModeClass(mode) {
@@ -194,11 +291,8 @@ function updateCoordsLabel(val) {
     if (el) el.innerText = `Posição: ${Number(val).toFixed(1)}`;
 }
 
-function clearPinsAndHideDraggable(container) {
-    if (!container) return;
-    container.querySelectorAll('.fixed-line').forEach(el => el.remove());
-    const dragLine = document.getElementById('draggableLine');
-    if (dragLine) dragLine.classList.add('hidden');
+function clearPinsAndHideDraggable() {
+    drawDial('guessDial', { pointer: 5 });
 }
 
 // ============================================================
@@ -447,9 +541,7 @@ function renderLocalMasterScreen() {
     document.getElementById('themeLeft').innerText = L.currentTheme.left;
     document.getElementById('themeRight').innerText = L.currentTheme.right;
 
-    renderTicks(document.getElementById('masterSpectrumBar'));
-
-    document.getElementById('masterTargetLine').style.display = 'none';
+    drawDial('masterDial', {});
 
     const newRevealBtn = revealBtn.cloneNode(true);
     revealBtn.parentNode.replaceChild(newRevealBtn, revealBtn);
@@ -459,9 +551,7 @@ function renderLocalMasterScreen() {
         revealArea.classList.remove('hidden');
         newRevealBtn.classList.add('hidden');
 
-        const targetLine = document.getElementById('masterTargetLine');
-        targetLine.style.display = 'block';
-        targetLine.style.left = (L.currentTarget * 10) + '%';
+        drawDial('masterDial', { target: L.currentTarget });
 
         refreshIcons();
     });
@@ -504,12 +594,7 @@ function renderLocalGuessScreen() {
     document.getElementById('guessThemeRight').innerText = L.currentTheme.right;
     document.getElementById('guessHintText').innerText = '';
 
-    const bar = document.getElementById('guessSpectrumBar');
-    renderTicks(bar);
-
-    document.getElementById('guessTargetLine').style.display = 'none';
-
-    clearPinsAndHideDraggable(revealArea);
+    clearPinsAndHideDraggable();
 
     updateCoordsLabel(5);
 
@@ -530,63 +615,11 @@ function renderLocalGuessScreen() {
 
 function initDraggableLine(guesserName) {
     const L = state.local;
-    const line = document.getElementById('draggableLine');
-    const wrap = line.parentElement;
-
-    line.dataset.pos = '5';
-    line.style.left = '50%';
-    line.classList.remove('hidden');
-    updateCoordsLabel(5);
-
-    const newLine = line.cloneNode(true);
-    line.parentNode.replaceChild(newLine, line);
-    const newLineEl = document.getElementById('draggableLine');
-
-    const confirmBtn = document.getElementById('guessConfirmBtn');
-    const newConfirm = confirmBtn.cloneNode(true);
-    confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
-
-    newConfirm.addEventListener('click', () => {
+    setupGuessDial((pos) => {
         if (state.gameMode !== 'local') return;
-        const pos = parseFloat(newLineEl.dataset.pos || '5');
         L.guesses[guesserName] = pos;
-        newLineEl.classList.add('hidden');
         L.guessIndex++;
         renderLocalGuessScreen();
-    });
-
-    let dragging = false;
-    const onDown = (e) => { dragging = true; e.preventDefault?.(); };
-    const onMove = (e) => {
-        if (!dragging) return;
-        e.preventDefault?.();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const rect = wrap.getBoundingClientRect();
-        let pct = (clientX - rect.left) / rect.width;
-        pct = Math.max(0, Math.min(1, pct));
-        const val = pct * 10;
-        newLineEl.dataset.pos = val.toFixed(2);
-        newLineEl.style.left = (val * 10) + '%';
-        updateCoordsLabel(val);
-    };
-    const onUp = () => { dragging = false; };
-
-    newLineEl.addEventListener('mousedown', onDown);
-    newLineEl.addEventListener('touchstart', onDown, { passive: false });
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('touchmove', onMove, { passive: false });
-    document.addEventListener('mouseup', onUp);
-    document.addEventListener('touchend', onUp);
-
-    wrap.addEventListener('click', (e) => {
-        if (e.target === newLineEl || newLineEl.contains(e.target)) return;
-        const rect = wrap.getBoundingClientRect();
-        let pct = (e.clientX - rect.left) / rect.width;
-        pct = Math.max(0, Math.min(1, pct));
-        const val = pct * 10;
-        newLineEl.dataset.pos = val.toFixed(2);
-        newLineEl.style.left = (val * 10) + '%';
-        updateCoordsLabel(val);
     });
 }
 
@@ -634,23 +667,12 @@ function renderLocalRevealScreen() {
     document.getElementById('revealThemeLeft').innerText = L.currentTheme.left;
     document.getElementById('revealThemeRight').innerText = L.currentTheme.right;
 
-    renderTicks(document.getElementById('revealSpectrumBar'));
-
-    const targetLine = document.getElementById('revealTargetLine');
-    targetLine.style.display = 'block';
-    targetLine.style.left = (target * 10) + '%';
-
-    const pinsLayer = document.getElementById('revealPinsLayer');
-    pinsLayer.querySelectorAll('.fixed-line').forEach(el => el.remove());
-
-    L.lastRoundResults.forEach(r => {
-        const line = document.createElement('div');
-        const cls = r.dist <= 0.3 ? 'pin-close' : (r.dist <= 0.6 ? 'pin-close' : (r.dist <= 1.0 ? 'pin-med' : 'pin-far'));
-        line.className = 'fixed-line ' + cls;
-        line.style.left = (r.pos * 10) + '%';
-        line.innerHTML = `<span class="line-label">${escapeHtml(r.nome.charAt(0).toUpperCase())} +${r.pts}</span>`;
-        line.title = `${escapeHtml(r.nome)} (+${r.pts})`;
-        pinsLayer.appendChild(line);
+    drawDial('revealDial', {
+        target,
+        pins: L.lastRoundResults.map(r => ({
+            pos: r.pos, pts: r.pts,
+            label: `${r.nome.charAt(0).toUpperCase()} +${r.pts}`
+        }))
     });
 
     const scoresDiv = document.getElementById('roundScores');
@@ -1032,9 +1054,7 @@ function renderOnlineMaster() {
 
     document.getElementById('themeLeft').innerText = room.currentTheme.left;
     document.getElementById('themeRight').innerText = room.currentTheme.right;
-    renderTicks(document.getElementById('masterSpectrumBar'));
-
-    document.getElementById('masterTargetLine').style.display = 'none';
+    drawDial('masterDial', {});
 
     if (!euSouMestre) {
         revealArea.classList.add('hidden');
@@ -1066,9 +1086,7 @@ function renderOnlineMaster() {
         revealArea.classList.remove('hidden');
         newReveal.classList.add('hidden');
 
-        const targetLine = document.getElementById('masterTargetLine');
-        targetLine.style.display = 'block';
-        targetLine.style.left = (room.currentTarget * 10) + '%';
+        drawDial('masterDial', { target: room.currentTarget });
 
         refreshIcons();
         hintInput.focus();
@@ -1122,12 +1140,8 @@ function renderOnlineGuess() {
     document.getElementById('guessThemeLeft').innerText = room.currentTheme.left;
     document.getElementById('guessThemeRight').innerText = room.currentTheme.right;
     document.getElementById('guessHintText').innerText = `"${room.currentHint}"`;
-    renderTicks(document.getElementById('guessSpectrumBar'));
-
-    document.getElementById('guessTargetLine').style.display = 'none';
-
     const revealArea = document.getElementById('guessRevealArea');
-    clearPinsAndHideDraggable(revealArea);
+    clearPinsAndHideDraggable();
 
     updateCoordsLabel(5);
 
@@ -1164,26 +1178,8 @@ function renderOnlineGuess() {
 }
 
 function initOnlineDraggableLine() {
-    const line = document.getElementById('draggableLine');
-    const wrap = line.parentElement;
-
-    line.dataset.pos = '5';
-    line.style.left = '50%';
-    line.classList.remove('hidden');
-    updateCoordsLabel(5);
-
-    const newLine = line.cloneNode(true);
-    line.parentNode.replaceChild(newLine, line);
-    const newLineEl = document.getElementById('draggableLine');
-
-    const confirmBtn = document.getElementById('guessConfirmBtn');
-    const newConfirm = confirmBtn.cloneNode(true);
-    confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
-
-    newConfirm.addEventListener('click', async () => {
+    setupGuessDial(async (pos) => {
         if (state.gameMode !== 'online') return;
-        const pos = parseFloat(newLineEl.dataset.pos || '5');
-        newLineEl.classList.add('hidden');
         const room = state.online.roomData;
         const guesses = { ...(room.guesses || {}) };
         guesses[state.online.uid] = pos;
@@ -1191,40 +1187,6 @@ function initOnlineDraggableLine() {
             guesses,
             guessIndex: room.guessIndex + 1
         });
-    });
-
-    let dragging = false;
-    const onDown = (e) => { dragging = true; e.preventDefault?.(); };
-    const onMove = (e) => {
-        if (!dragging) return;
-        e.preventDefault?.();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const rect = wrap.getBoundingClientRect();
-        let pct = (clientX - rect.left) / rect.width;
-        pct = Math.max(0, Math.min(1, pct));
-        const val = pct * 10;
-        newLineEl.dataset.pos = val.toFixed(2);
-        newLineEl.style.left = (val * 10) + '%';
-        updateCoordsLabel(val);
-    };
-    const onUp = () => { dragging = false; };
-
-    newLineEl.addEventListener('mousedown', onDown);
-    newLineEl.addEventListener('touchstart', onDown, { passive: false });
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('touchmove', onMove, { passive: false });
-    document.addEventListener('mouseup', onUp);
-    document.addEventListener('touchend', onUp);
-
-    wrap.addEventListener('click', (e) => {
-        if (e.target === newLineEl || newLineEl.contains(e.target)) return;
-        const rect = wrap.getBoundingClientRect();
-        let pct = (e.clientX - rect.left) / rect.width;
-        pct = Math.max(0, Math.min(1, pct));
-        const val = pct * 10;
-        newLineEl.dataset.pos = val.toFixed(2);
-        newLineEl.style.left = (val * 10) + '%';
-        updateCoordsLabel(val);
     });
 }
 
@@ -1280,23 +1242,12 @@ function renderOnlineReveal() {
     document.getElementById('revealThemeLeft').innerText = room.currentTheme.left;
     document.getElementById('revealThemeRight').innerText = room.currentTheme.right;
 
-    renderTicks(document.getElementById('revealSpectrumBar'));
-
-    const targetLine = document.getElementById('revealTargetLine');
-    targetLine.style.display = 'block';
-    targetLine.style.left = (room.currentTarget * 10) + '%';
-
-    const pinsLayer = document.getElementById('revealPinsLayer');
-    pinsLayer.querySelectorAll('.fixed-line').forEach(el => el.remove());
-
-    (room.lastRoundResults || []).forEach(r => {
-        const line = document.createElement('div');
-        const cls = r.dist <= 0.3 ? 'pin-close' : (r.dist <= 0.6 ? 'pin-close' : (r.dist <= 1.0 ? 'pin-med' : 'pin-far'));
-        line.className = 'fixed-line ' + cls;
-        line.style.left = (r.pos * 10) + '%';
-        line.innerHTML = `<span class="line-label">${escapeHtml(r.nome.charAt(0).toUpperCase())} +${r.pts}</span>`;
-        line.title = `${escapeHtml(r.nome)} (+${r.pts})`;
-        pinsLayer.appendChild(line);
+    drawDial('revealDial', {
+        target: room.currentTarget,
+        pins: (room.lastRoundResults || []).map(r => ({
+            pos: r.pos, pts: r.pts,
+            label: `${r.nome.charAt(0).toUpperCase()} +${r.pts}`
+        }))
     });
 
     const scoresDiv = document.getElementById('roundScores');

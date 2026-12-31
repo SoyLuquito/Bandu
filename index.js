@@ -33,7 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.',
                 'Impostor, Quem é meu par? e Mímica: personagem agora mostra a obra como tag embaixo do nome (ex.: Simba / O Rei Leão).',
                 'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".',
-                'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.'
+                'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
+                'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.'
             ]
         },
         {

@@ -125,7 +125,7 @@ body {
     text-align: center; line-height: 1.4; margin-top: 0.5rem;
 }
 .coords-inline {
-    margin-top: -0.5rem;
+    margin-top: 0.35rem;
     margin-bottom: 0.25rem;
     font-weight: 700;
     color: var(--texto) !important;
@@ -144,110 +144,17 @@ body {
 .theme-left { background: rgba(255,154,139,0.2); color: #C93B2A; }
 .theme-right { background: rgba(110,198,255,0.2); color: #1D6FA5; }
 
-.spectrum-wrap {
-    position: relative;
-    height: 60px;
-    margin: 0.75rem 0 0.5rem;
+/* Mostrador semicircular (estilo Wavelength) */
+.dial-wrap {
+    width: 100%;
+    max-width: 340px;
+    margin: 0.25rem auto 0;
     user-select: none;
+    -webkit-user-select: none;
 }
-.spectrum-wrap.big { height: 85px; margin-bottom: 1rem; }
-
-.spectrum-bar {
-    position: absolute;
-    top: 50%; left: 0; right: 0;
-    transform: translateY(-50%);
-    height: 22px; border-radius: 999px;
-    background: linear-gradient(to right, #FF9A8B 0%, #FFD9A0 25%, #FFE066 50%, #A8E063 75%, #6EC6FF 100%);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
-}
-
-.spectrum-tick {
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 1px; height: 28px;
-    background: rgba(0,0,0,0.08);
-    pointer-events: none;
-}
-.spectrum-tick.major { height: 34px; background: rgba(0,0,0,0.18); }
-
-.spectrum-target-line {
-    position: absolute;
-    top: 0; bottom: 0;
-    transform: translateX(-50%);
-    width: 4px;
-    background: var(--alvo);
-    border-radius: 4px;
-    box-shadow: 0 0 10px rgba(255, 212, 59, 0.9), 0 0 0 2px rgba(0,0,0,0.15);
-    z-index: 5;
-    transition: left 0.3s ease;
-    pointer-events: none;
-}
-.target-triangle {
-    position: absolute;
-    top: -20px; left: 50%;
-    transform: translateX(-50%);
-    color: var(--alvo);
-    font-size: 16px; line-height: 1;
-    text-shadow: 0 0 6px rgba(255, 212, 59, 0.9), 0 1px 2px rgba(0,0,0,0.3);
-}
-
-.draggable-line {
-    position: absolute;
-    top: 8px; bottom: 8px;
-    transform: translateX(-50%);
-    width: 4px;
-    background: var(--pin-meu);
-    border-radius: 3px;
-    box-shadow: 0 0 10px rgba(250, 82, 82, 0.7), 0 0 0 2px rgba(255,255,255,0.95);
-    cursor: grab;
-    touch-action: none;
-    z-index: 10;
-    transition: left 0.05s linear;
-    display: flex;
-    justify-content: center;
-}
-.draggable-line:active { cursor: grabbing; }
-.draggable-line .line-handle {
-    position: absolute;
-    top: -14px; left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    color: var(--pin-meu);
-    line-height: 1;
-    text-shadow: 0 0 6px rgba(250, 82, 82, 0.8), 0 1px 2px rgba(0,0,0,0.25);
-    pointer-events: none;
-}
-
-.fixed-line {
-    position: absolute;
-    top: 10px; bottom: 10px;
-    transform: translateX(-50%);
-    width: 3px;
-    border-radius: 3px;
-    z-index: 4;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-}
-.fixed-line.pin-close { background: var(--pin); box-shadow: 0 0 6px rgba(81,207,102,0.7); }
-.fixed-line.pin-med { background: var(--alvo); box-shadow: 0 0 6px rgba(255,212,59,0.7); }
-.fixed-line.pin-far { background: var(--vermelho); box-shadow: 0 0 6px rgba(250,82,82,0.7); }
-.fixed-line.pin-meu { background: var(--pin-meu); box-shadow: 0 0 6px rgba(250,82,82,0.7); }
-
-.fixed-line .line-label {
-    position: absolute;
-    top: -14px; left: 50%;
-    transform: translateX(-50%);
-    font-size: 10px; font-weight: 900;
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.95);
-    color: var(--texto);
-    line-height: 1;
-    white-space: nowrap;
-    pointer-events: none;
-}
+.dial-wrap svg { display: block; width: 100%; height: auto; }
+.dial-interactive { touch-action: none; cursor: grab; }
+.dial-interactive:active { cursor: grabbing; }
 
 /* Dica do mestre */
 .hint-display {
@@ -421,8 +328,7 @@ body.mode-local #guessHintDisplay { display: none; }
     .panel-desc { font-size: 0.78rem; }
     .display-title { font-size: 1.4rem; }
     .btn { padding: 0.75rem 0.9rem; font-size: 0.9rem; }
-    .spectrum-wrap { height: 55px; }
-    .spectrum-wrap.big { height: 75px; }
+    .dial-wrap { max-width: 300px; }
     .ad-banner-top { height: 40px; padding: 0 0.75rem; font-size: 0.68rem; }
     .icon-button { width: 40px; height: 40px; }
 }
