@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function defaultConfig() {
-        return { temas: [...DEFAULT_THEMES], letrasDesativadas: [], rodadas: 5, tempo: 60 };
+        return { temas: [...DEFAULT_THEMES], letrasDesativadas: ['H', 'K', 'Q', 'U', 'W', 'X', 'Y', 'Z'], rodadas: 5, tempo: 60 };
     }
     function playersArray(data) {
         return Object.entries((data && data.jogadores) || {}).map(([uid, p]) => ({ uid, ...p }));
@@ -790,6 +790,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const jogo = data.jogo;
         const temaIdx = jogo.temaAvaliacao;
         const tema = data.config.temas[temaIdx];
+        const stopper = jogo.stopPor ? data.jogadores[jogo.stopPor] : null;
+        document.getElementById('evalStopBanner').textContent = stopper
+            ? `🛑 ${stopper.nome} pediu STOP!`
+            : '⏰ Tempo esgotado — STOP automático!';
         document.getElementById('evalThemeTitle').textContent = tema;
         document.getElementById('evalSubtitle').textContent =
             `Letra ${jogo.letra} · tema ${temaIdx + 1} de ${data.config.temas.length} · toque nas palavras que NÃO são válidas`;

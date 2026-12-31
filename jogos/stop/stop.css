@@ -568,3 +568,9 @@ body {
 .collapse-head.open svg { transform: rotate(180deg); }
 .collapse-body { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.2rem; }
 .collapse-body.hidden { display: none; }
+
+.eval-stop-banner {
+    text-align: center; font-weight: 900; font-size: 0.95rem;
+    background: #FFE3E3; color: #C92A2A;
+    border-radius: 999px; padding: 0.5rem 1rem;
+}
