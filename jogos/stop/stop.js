@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // ALFABETO BASE
     // ============================================================
     const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const HARD_LETTERS = ['H', 'K', 'Q', 'U', 'W', 'X', 'Y', 'Z'];
+    const defaultActiveLetters = () => new Set(ALPHABET.filter(l => !HARD_LETTERS.includes(l)));
 
     // ============================================================
     // ESTADO
@@ -22,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = {
         // Letras ativas (que PODEM ser sorteadas)
         // Set com as que estão ativas; ao remover, sai do Set
-        activeLetters: new Set(ALPHABET),
+        activeLetters: defaultActiveLetters(),
 
         // Letra sorteada na rodada atual
         currentLetter: null,
@@ -141,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.activeLetters.clear();
         } else {
             // Qualquer outra situação → marca tudo
-            state.activeLetters = new Set(ALPHABET);
+            state.activeLetters = defaultActiveLetters();
         }
         renderConfig();
     });
@@ -302,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Recomeçar com as mesmas letras ativas
     document.getElementById('restartBtn').addEventListener('click', () => {
         // Restaura todas as letras (novo jogo)
-        state.activeLetters = new Set(ALPHABET);
+        state.activeLetters = defaultActiveLetters();
         state.currentLetter = null;
         state.roundNumber = 1;
         renderConfig();

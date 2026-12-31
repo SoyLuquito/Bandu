@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "device": "Juntos ou Online",
             "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Jogue no papel ou no celular, cada um no seu, com avaliação das respostas e pontuação.",
             "updates": [
-                "Novo modo No celular: sala online com temas editáveis, avaliação das respostas e ranking."
+                'Novo modo "No celular": jogo online no estilo Stopots.'
             ]
         },
         {
