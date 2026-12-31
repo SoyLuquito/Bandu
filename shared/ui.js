@@ -68,6 +68,17 @@ export function rememberPlayerNames(names) {
     } catch (e) { /* sem localStorage, segue sem salvar */ }
 }
 
+// Mostra a palavra com a obra como tag menor embaixo (personagens).
+export function setWordWithSubtitle(el, word, subtitle) {
+    el.textContent = word;
+    if (subtitle) {
+        const tag = document.createElement('span');
+        tag.className = 'word-subtitle';
+        tag.textContent = subtitle;
+        el.appendChild(tag);
+    }
+}
+
 export function savedMyName() {
     try { return localStorage.getItem(MY_NAME_KEY) || ''; } catch (e) { return ''; }
 }

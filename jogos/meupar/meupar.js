@@ -1,11 +1,11 @@
 // Rally - Quem é meu par? (Party Game)
 // Modo Juntos (1 dispositivo, SEM votação) + Modo Online (com votação)
 
-import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames, setWordWithSubtitle } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 import { loadFirebase, signInAnon } from '../../shared/firebase.js';
-import { HINT_GROUPS, THEME_LABELS } from '../../shared/temas.js';
+import { HINT_GROUPS, THEME_LABELS, normalizeWord } from '../../shared/temas.js';
 
 initApoio();
 registerServiceWorker();
@@ -103,7 +103,7 @@ function getHintGroupsForThemes(themeSet) {
         const groups = HINT_GROUPS[cat];
         if (!groups) return;
         Object.keys(groups).forEach(hint => {
-            const words = groups[hint].map(word => ({ word, hint }));
+            const words = groups[hint].map(entry => ({ ...normalizeWord(entry), hint }));
             result.push({ hint, words });
         });
     });
@@ -414,9 +414,9 @@ function setupLocalRound() {
     for (let i = 0; i < numPairs; i++) {
         const pairPlayers = [shuffledNon[i * 2], shuffledNon[i * 2 + 1]];
         const wordObj = wordsForThisRound[i];
-        state.local.pairs.push({ word: wordObj.word, hint: wordObj.hint, players: pairPlayers });
+        state.local.pairs.push({ word: wordObj.word, subtitle: wordObj.subtitle, hint: wordObj.hint, players: pairPlayers });
         pairPlayers.forEach(name => {
-            state.local.playerPairInfo[name] = { word: wordObj.word, hint: wordObj.hint, pairIndex: i };
+            state.local.playerPairInfo[name] = { word: wordObj.word, subtitle: wordObj.subtitle, hint: wordObj.hint, pairIndex: i };
         });
     }
     if (state.local.impostorMode === 'infiltrated') {
@@ -460,12 +460,12 @@ function renderLocalReveal() {
         if (state.local.impostorMode === 'infiltrated') {
             const info = state.local.impostorPairInfo[actorName];
             secretLabel.innerText = 'Sua palavra';
-            secretContent.innerText = info.word;
+            setWordWithSubtitle(secretContent, info.word, info.subtitle);
         } else {
             cardBack.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Você é';
-            secretContent.innerText = 'IMPOSTOR';
+            setWordWithSubtitle(secretContent, 'IMPOSTOR');
             if (state.local.impostorMode === 'hint') {
                 const hintEl = document.createElement('p');
                 hintEl.className = 'card-back-hint';
@@ -476,7 +476,7 @@ function renderLocalReveal() {
     } else {
         const info = state.local.playerPairInfo[actorName];
         secretLabel.innerText = 'Sua palavra';
-        secretContent.innerText = info.word;
+        setWordWithSubtitle(secretContent, info.word, info.subtitle);
     }
 
     nextBtn.classList.add('hidden');
@@ -586,8 +586,8 @@ function renderLocalResult() {
         row.className = 'result-pair-row';
         row.innerHTML = `
             <span class="result-pair-badge par-b">Dupla ${idx + 1}</span>
-            <div class="result-pair-names">${pair.players.map(n => `<strong>${n}</strong>`).join('')}</div>
-            <div class="result-pair-word"><span class="word-label">Palavra:</span>${pair.word}</div>
+            <div class="result-pair-names">${pair.players.map(n => `<strong>${escapeHtml(n)}</strong>`).join('')}</div>
+            <div class="result-pair-word"><span class="word-label">Palavra:</span>${escapeHtml(pair.word)}${pair.subtitle ? `<span class="word-subtitle">${escapeHtml(pair.subtitle)}</span>` : ''}</div>
         `;
         reveal.appendChild(row);
     });
@@ -599,7 +599,7 @@ function renderLocalResult() {
         impRow.innerHTML = `
             <span class="result-pair-badge par-infiltrado">Infiltrado(s)</span>
             <div class="result-pair-names">${state.local.impostorNames.map(n => `<strong>${n}</strong>`).join('')}</div>
-            <div class="result-pair-word"><span class="word-label">Palavra infiltrada:</span>${state.local.impostorNames.map(n => state.local.impostorPairInfo[n].word).join(', ')}</div>
+            <div class="result-pair-word"><span class="word-label">Palavra infiltrada:</span>${state.local.impostorNames.map(n => escapeHtml(state.local.impostorPairInfo[n].word) + (state.local.impostorPairInfo[n].subtitle ? `<span class="word-subtitle">${escapeHtml(state.local.impostorPairInfo[n].subtitle)}</span>` : '')).join(', ')}</div>
         `;
     } else {
         impRow.innerHTML = `
@@ -1008,9 +1008,9 @@ async function startOnlineRound() {
     for (let i = 0; i < numPairs; i++) {
         const pairUids = [nonImpostors[i * 2], nonImpostors[i * 2 + 1]];
         const wordObj = wordsForPairs[i];
-        pairs.push({ word: wordObj.word, hint: wordObj.hint, uids: pairUids });
+        pairs.push({ word: wordObj.word, subtitle: wordObj.subtitle, hint: wordObj.hint, uids: pairUids });
         pairUids.forEach(uid => {
-            uidPairInfo[uid] = { word: wordObj.word, hint: wordObj.hint, pairIndex: i };
+            uidPairInfo[uid] = { word: wordObj.word, subtitle: wordObj.subtitle, hint: wordObj.hint, pairIndex: i };
         });
     }
     if (config.impostorMode === 'infiltrated') {
@@ -1026,19 +1026,24 @@ async function startOnlineRound() {
     const jogadoresAtualizados = {};
     players.forEach(p => {
         const isImpostor = impostorIds.includes(p.uid);
-        let palavra;
+        let palavra, palavraSubtitle = null;
         if (isImpostor) {
-            if (config.impostorMode === 'infiltrated') palavra = uidImpostorInfo[p.uid].word;
+            if (config.impostorMode === 'infiltrated') {
+                palavra = uidImpostorInfo[p.uid].word;
+                palavraSubtitle = uidImpostorInfo[p.uid].subtitle || null;
+            }
             else if (config.impostorMode === 'hint') palavra = `Dica: ${chosenHint.hint}`;
             else palavra = 'IMPOSTOR';
         } else {
             palavra = uidPairInfo[p.uid].word;
+            palavraSubtitle = uidPairInfo[p.uid].subtitle || null;
         }
         jogadoresAtualizados[p.uid] = {
             nome: p.nome,
             pronto: true,
             papel: isImpostor ? 'impostor' : 'jogador',
             palavra: palavra,
+            palavraSubtitle: palavraSubtitle,
             viuPapel: false
         };
     });
@@ -1094,12 +1099,12 @@ function renderOnlineReveal() {
     if (me.papel === 'impostor') {
         if (mode === 'infiltrated') {
             secretLabel.innerText = 'Sua palavra';
-            secretContent.innerText = me.palavra;
+            setWordWithSubtitle(secretContent, me.palavra, me.palavraSubtitle);
         } else {
             back.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Você é';
-            secretContent.innerText = 'IMPOSTOR';
+            setWordWithSubtitle(secretContent, 'IMPOSTOR');
             if (mode === 'hint') {
                 const hintEl = document.createElement('p');
                 hintEl.className = 'card-back-hint';
@@ -1109,7 +1114,7 @@ function renderOnlineReveal() {
         }
     } else {
         secretLabel.innerText = 'Sua palavra';
-        secretContent.innerText = me.palavra;
+        setWordWithSubtitle(secretContent, me.palavra, me.palavraSubtitle);
     }
 
     const newCard = cardSecret.cloneNode(true);
@@ -1430,7 +1435,7 @@ function renderOnlineResult() {
         row.innerHTML = `
             <span class="result-pair-badge par-b">Dupla ${parseInt(idx)+1}</span>
             <div class="result-pair-names">${g.uids.map(u => `<strong>${uidName[u]}</strong>`).join('')}</div>
-            <div class="result-pair-word"><span class="word-label">Palavra:</span>${g.word}</div>
+            <div class="result-pair-word"><span class="word-label">Palavra:</span>${escapeHtml(g.word)}${g.subtitle ? `<span class="word-subtitle">${escapeHtml(g.subtitle)}</span>` : ''}</div>
         `;
         reveal.appendChild(row);
     });
@@ -1443,7 +1448,7 @@ function renderOnlineResult() {
         impRow.innerHTML = `
             <span class="result-pair-badge par-infiltrado">Infiltrado(s)</span>
             <div class="result-pair-names">${impostorIds.map(u => `<strong>${uidName[u]}</strong>`).join('')}</div>
-            <div class="result-pair-word"><span class="word-label">Palavras infiltradas:</span>${impostorIds.map(u => uidImpInfo[u]?.word || '?').join(', ')}</div>
+            <div class="result-pair-word"><span class="word-label">Palavras infiltradas:</span>${impostorIds.map(u => escapeHtml(uidImpInfo[u]?.word || '?') + (uidImpInfo[u]?.subtitle ? `<span class="word-subtitle">${escapeHtml(uidImpInfo[u].subtitle)}</span>` : '')).join(', ')}</div>
         `;
     } else {
         impRow.innerHTML = `

@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Rally mais rápido: código compartilhado entre os jogos, carregamento mais leve e modo online só baixa o necessário ao entrar.',
                 'Agora dá para instalar o Rally na tela inicial e jogar os modos locais sem internet.',
                 'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.',
-                'Impostor e Quem é meu par?: personagens agora trazem a obra junto (ex.: Simba (O Rei Leão)), como já era no Teatro Musical.',
+                'Impostor, Quem é meu par? e Mímica: personagem agora mostra a obra como tag embaixo do nome (ex.: Simba / O Rei Leão).',
                 'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".'
             ]
         },

@@ -1,11 +1,11 @@
 // Rally - Impostor (Party Game)
 // Modo Local (Juntos) + Modo Online (Cada um no seu — Firebase)
 
-import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames } from '../../shared/ui.js';
+import { escapeHtml, refreshIcons, shuffle, createScreenSwitcher, generateRoomCode, savedMyName, rememberMyName, savedPlayerNames, rememberPlayerNames, setWordWithSubtitle } from '../../shared/ui.js';
 import { initApoio } from '../../shared/apoio.js';
 import { registerServiceWorker } from '../../shared/pwa.js';
 import { loadFirebase, signInAnon } from '../../shared/firebase.js';
-import { HINT_GROUPS, THEME_LABELS } from '../../shared/temas.js';
+import { HINT_GROUPS, THEME_LABELS, normalizeWord } from '../../shared/temas.js';
 
 initApoio();
 registerServiceWorker();
@@ -97,7 +97,7 @@ function getWordsForThemes(themeSet) {
         const groups = HINT_GROUPS[cat];
         if (!groups) return;
         Object.keys(groups).forEach(hint => {
-            groups[hint].forEach(word => result.push({ word, hint, cat }));
+            groups[hint].forEach(entry => result.push({ ...normalizeWord(entry), hint, cat }));
         });
     });
     return result;
@@ -118,10 +118,10 @@ function pickWordFrom(themeSet, usedWords) {
 function pickInfiltratedWords(realWord, count) {
     const group = HINT_GROUPS[realWord.cat]?.[realWord.hint];
     if (!group || group.length < 2) return Array(count).fill(realWord);
-    const candidates = group.filter(w => w !== realWord.word);
+    const candidates = group.map(normalizeWord).filter(w => w.word !== realWord.word);
     const shuffled = shuffle(candidates);
     return Array.from({ length: count }, (_, i) => ({
-        word: shuffled[i % shuffled.length], hint: realWord.hint, cat: realWord.cat
+        ...shuffled[i % shuffled.length], hint: realWord.hint, cat: realWord.cat
     }));
 }
 function getPlayersArray(roomData) {
@@ -426,13 +426,13 @@ function renderLocalReveal() {
         if (state.local.impostorMode === 'infiltrated') {
             const fake = state.local.infiltratedWords[impostorIndex] || state.local.currentWord;
             secretLabel.innerText = 'Sua palavra';
-            secretContent.innerText = fake.word;
+            setWordWithSubtitle(secretContent, fake.word, fake.subtitle);
         } else if (state.local.impostorMode === 'blind') {
             // NOVO: apenas o TEMA da rodada
             cardBack.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Tema da rodada';
-            secretContent.innerText = state.local.currentTheme;
+            setWordWithSubtitle(secretContent, state.local.currentTheme);
             const hintEl = document.createElement('p');
             hintEl.className = 'card-back-hint';
             hintEl.innerText = 'Blefe! Descubra a palavra pelas dicas dos outros.';
@@ -441,7 +441,7 @@ function renderLocalReveal() {
             cardBack.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Você é';
-            secretContent.innerText = 'IMPOSTOR';
+            setWordWithSubtitle(secretContent, 'IMPOSTOR');
             if (state.local.impostorMode === 'hint') {
                 const hintEl = document.createElement('p');
                 hintEl.className = 'card-back-hint';
@@ -451,7 +451,7 @@ function renderLocalReveal() {
         }
     } else {
         secretLabel.innerText = 'Sua palavra';
-        secretContent.innerText = state.local.currentWord.word;
+        setWordWithSubtitle(secretContent, state.local.currentWord.word, state.local.currentWord.subtitle);
     }
     nextBtn.classList.add('hidden');
     nextBtn.innerHTML = isLast
@@ -539,7 +539,7 @@ document.getElementById('endRoundBtn').addEventListener('click', () => {
 function renderLocalResult() {
     const impostorsCount = state.local.impostorNames.length;
     const impostorLabel = impostorsCount === 1 ? 'O impostor era' : 'Os impostores eram';
-    document.getElementById('resultWord').innerText = state.local.currentWord.word;
+    setWordWithSubtitle(document.getElementById('resultWord'), state.local.currentWord.word, state.local.currentWord.subtitle);
     document.getElementById('resultImpostorLabel').innerText = impostorLabel;
     const container = document.getElementById('resultImpostors');
     container.innerHTML = '';
@@ -548,7 +548,13 @@ function renderLocalResult() {
         chip.className = 'result-impostor-chip';
         if (state.local.impostorMode === 'infiltrated') {
             const fake = state.local.infiltratedWords[i];
-            chip.innerText = fake ? `${name} (${fake.word})` : name;
+            chip.innerText = fake ? `${name}: ${fake.word}` : name;
+            if (fake?.subtitle) {
+                const tag = document.createElement('span');
+                tag.className = 'word-subtitle';
+                tag.textContent = fake.subtitle;
+                chip.appendChild(tag);
+            }
         } else if (state.local.impostorMode === 'blind') {
             chip.innerText = `${name} (tema: ${state.local.currentTheme})`;
         } else {
@@ -994,13 +1000,17 @@ async function startOnlineRound() {
     const jogadoresAtualizados = {};
     players.forEach(p => {
         const isImpostor = impostorIds.includes(p.uid);
-        let palavra;
+        let palavra, palavraSubtitle = null;
         if (isImpostor) {
-            if (config.impostorMode === 'infiltrated') palavra = infiltratedWords[p.uid].word;
+            if (config.impostorMode === 'infiltrated') {
+                palavra = infiltratedWords[p.uid].word;
+                palavraSubtitle = infiltratedWords[p.uid].subtitle || null;
+            }
             else if (config.impostorMode === 'hint') palavra = `Dica: ${wordObj.hint}`;
             else palavra = `Tema: ${themeLabel}`;
         } else {
             palavra = wordObj.word;
+            palavraSubtitle = wordObj.subtitle || null;
         }
         jogadoresAtualizados[p.uid] = {
             nome: p.nome,
@@ -1008,6 +1018,7 @@ async function startOnlineRound() {
             pontos: p.pontos || 0,
             papel: isImpostor ? 'impostor' : 'jogador',
             palavra: palavra,
+            palavraSubtitle: palavraSubtitle,
             viuPapel: false
         };
     });
@@ -1027,6 +1038,7 @@ async function startOnlineRound() {
         jogo: {
             rodadaAtual: 1,
             palavraReal: wordObj.word,
+            palavraRealSubtitle: wordObj.subtitle || null,
             temaReal: themeLabel,
             dica: wordObj.hint,
             tema: wordObj.cat,
@@ -1070,12 +1082,12 @@ function renderOnlineReveal() {
     if (me.papel === 'impostor') {
         if (mode === 'infiltrated') {
             secretLabel.innerText = 'Sua palavra';
-            secretContent.innerText = me.palavra;
+            setWordWithSubtitle(secretContent, me.palavra, me.palavraSubtitle);
         } else if (mode === 'blind') {
             back.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Tema da rodada';
-            secretContent.innerText = room.jogo.temaReal;
+            setWordWithSubtitle(secretContent, room.jogo.temaReal);
             const hintEl = document.createElement('p');
             hintEl.className = 'card-back-hint';
             hintEl.innerText = 'Blefe! Descubra a palavra pelas dicas dos outros.';
@@ -1084,7 +1096,7 @@ function renderOnlineReveal() {
             back.classList.add('is-impostor');
             secretContent.classList.add('is-impostor-text');
             secretLabel.innerText = 'Você é';
-            secretContent.innerText = 'IMPOSTOR';
+            setWordWithSubtitle(secretContent, 'IMPOSTOR');
             if (mode === 'hint') {
                 const hintEl = document.createElement('p');
                 hintEl.className = 'card-back-hint';
@@ -1094,7 +1106,7 @@ function renderOnlineReveal() {
         }
     } else {
         secretLabel.innerText = 'Sua palavra';
-        secretContent.innerText = me.palavra;
+        setWordWithSubtitle(secretContent, me.palavra, me.palavraSubtitle);
     }
 
     const newCard = cardSecret.cloneNode(true);
@@ -1465,7 +1477,7 @@ function renderOnlineResult() {
     const jogo = room.jogo || {};
     const res = jogo.resultadoRodada || {};
 
-    document.getElementById('onlineResultWord').innerText = jogo.palavraReal || '?';
+    setWordWithSubtitle(document.getElementById('onlineResultWord'), jogo.palavraReal || '?', jogo.palavraRealSubtitle);
     const impostorIds = jogo.impostorIds || [];
     const impostorLabel = impostorIds.length === 1 ? 'O impostor era' : 'Os impostores eram';
     document.getElementById('onlineResultImpostorLabel').innerText = impostorLabel;
@@ -1478,13 +1490,19 @@ function renderOnlineResult() {
         chip.className = 'result-impostor-chip';
         let label = p.nome;
         if (jogo.impostorMode === 'infiltrated' && jogo.infiltratedWords?.[uid]) {
-            label += ` (${jogo.infiltratedWords[uid].word})`;
+            label += `: ${jogo.infiltratedWords[uid].word}`;
         } else if (jogo.impostorMode === 'hint' && jogo.dica) {
             label += ` (Dica: ${jogo.dica})`;
         } else if (jogo.impostorMode === 'blind' && jogo.temaReal) {
             label += ` (tema: ${jogo.temaReal})`;
         }
         chip.innerText = label;
+        if (jogo.impostorMode === 'infiltrated' && jogo.infiltratedWords?.[uid]?.subtitle) {
+            const tag = document.createElement('span');
+            tag.className = 'word-subtitle';
+            tag.textContent = jogo.infiltratedWords[uid].subtitle;
+            chip.appendChild(tag);
+        }
         impContainer.appendChild(chip);
     });
 
