@@ -1,0 +1,150 @@
+/* Cores com Dicas — estilos do jogo (base em shared/base.css) */
+
+.container { max-width: 560px; }
+.card-panel { gap: 1.25rem; }
+
+.mode-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.mode-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 1rem; border: none; border-radius: 16px; cursor: pointer;
+    font-family: inherit; font-size: 1.05rem; font-weight: 800;
+    background: var(--texto); color: #fff;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.mode-btn:hover { opacity: 0.92; }
+.mode-btn:active { transform: scale(0.98); }
+.mode-btn svg { width: 20px; height: 20px; }
+
+/* Configuração */
+.config-block { display: flex; flex-direction: column; gap: 0.6rem; text-align: left; }
+.config-label-row { display: flex; justify-content: space-between; align-items: baseline; }
+.config-label {
+    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--texto-suave);
+}
+.config-count { font-size: 0.85rem; font-weight: 700; color: var(--texto-suave); }
+.add-player-row { display: flex; gap: 0.5rem; }
+.add-player-row input {
+    flex: 1; min-width: 0; padding: 0.8rem 1rem; border-radius: 14px;
+    border: 2px solid var(--bege-escuro); background: var(--bege);
+    font-family: inherit; font-size: 1rem; font-weight: 600; color: var(--texto);
+    outline: none;
+}
+.add-player-row input:focus { border-color: var(--texto); background: #fff; }
+.add-player-btn { width: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.players-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+.players-list li {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--bege); border-radius: 12px; padding: 0.55rem 0.8rem;
+    font-weight: 700;
+}
+.player-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+.players-list .remove-player {
+    margin-left: auto; border: none; background: none; cursor: pointer;
+    color: var(--texto-suave); display: flex; padding: 0.2rem;
+}
+.players-list .remove-player svg { width: 18px; height: 18px; }
+
+.segment-row { display: flex; gap: 0.5rem; }
+.segment-btn {
+    flex: 1; padding: 0.75rem 0.4rem; border-radius: 14px; cursor: pointer;
+    border: 2px solid var(--bege-escuro); background: #fff;
+    font-family: inherit; font-size: 0.95rem; font-weight: 800; color: var(--texto);
+    transition: all 0.15s ease;
+}
+.segment-btn.active { background: var(--texto); color: #fff; border-color: var(--texto); }
+
+/* Passar o celular */
+.pass-panel { align-items: center; text-align: center; }
+.pass-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.pass-icon svg { width: 34px; height: 34px; }
+.round-badge {
+    align-self: center; font-size: 0.78rem; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--texto-suave); background: var(--bege);
+    padding: 0.35rem 0.9rem; border-radius: 999px;
+}
+
+/* Tabuleiro de cores */
+.board {
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 1px;
+    background: #fff;
+    border: 3px solid var(--texto);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+}
+.board-cell {
+    aspect-ratio: 1;
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.board-cell.selected { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--texto); z-index: 2; }
+.board-cell.target { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px var(--texto); z-index: 3; }
+.board-cell.in-frame-3 { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.95); }
+.board-cell.in-frame-2 { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }
+.board-cell.in-frame-1 { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3); }
+.cell-markers {
+    position: absolute; inset: 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 1px; pointer-events: none;
+}
+.cell-marker {
+    width: 42%; height: 42%; min-width: 7px; min-height: 7px;
+    border-radius: 50%; border: 1.5px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.5rem; font-weight: 900; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+.board-mini { pointer-events: none; }
+
+.target-swatch {
+    height: 110px; border-radius: 18px;
+    border: 3px solid var(--texto);
+    box-shadow: inset 0 0 0 3px #fff;
+}
+.guess-preview {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--bege); border-radius: 14px; padding: 0.6rem 0.9rem;
+    font-weight: 700; color: var(--texto-suave); text-align: left;
+}
+.preview-swatch {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    background: var(--bege-escuro); border: 2px solid #fff;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.15);
+}
+
+/* Pontuações */
+.score-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; width: 100%; }
+.score-list li {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--bege); border-radius: 12px; padding: 0.6rem 0.9rem;
+    font-weight: 700; text-align: left;
+}
+.score-list .score-gain { margin-left: auto; font-weight: 900; color: #2B8A3E; }
+.score-list .score-total { font-weight: 900; min-width: 3.2rem; text-align: right; }
+.score-list li.winner { background: #FFF3BF; }
+
+.podium {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 0.6rem; width: 100%;
+}
+.podium-step {
+    flex: 1; max-width: 130px; border-radius: 14px 14px 0 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 0.7rem 0.4rem; font-weight: 800; text-align: center;
+    word-break: break-word;
+}
+.podium-step .medal { font-size: 1.6rem; }
+.podium-step .podium-pts { font-size: 0.85rem; opacity: 0.75; }
+.podium-1 { height: 128px; background: #FFE066; }
+.podium-2 { height: 96px; background: #E7F5FF; }
+.podium-3 { height: 76px; background: #FFE8CC; }

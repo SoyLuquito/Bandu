@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".',
                 'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
                 'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.',
+                'Cores com Dicas chegou: tabuleiro de 480 cores, dica de uma palavra e depois de duas, no modo Juntos.',
                 'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
             ]
         },
@@ -243,15 +244,18 @@ document.addEventListener('DOMContentLoaded', () => {
         {
             "url": "/jogos/corescomdicas/corescomdicas.html",
             "search": "cores com dicas",
-            "playersMin": 2,
-            "modes": "shared each",
-            "comingSoon": true,
+            "playersMin": 3,
+            "modes": "shared",
+            "updated": true,
             "title": "Cores com Dicas",
             "icon": "palette",
             "bg": "linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)",
-            "players": "2 a 10 jogadores",
-            "device": "Juntos ou Online",
-            "description": "Dê dicas com palavras para que os outros jogadores acertem a cor correta no tabuleiro. Quanto mais próximo, mais pontos!"
+            "players": "3 a 10 jogadores",
+            "device": "Juntos",
+            "description": "Dê dicas com palavras para que os outros jogadores acertem a cor correta no tabuleiro. Quanto mais próximo, mais pontos!",
+            "updates": [
+                "Novo jogo! Dica de uma palavra, depois de duas, e todo mundo marca no tabuleiro de 480 cores."
+            ]
         },
         {
             "url": "/jogos/impostor/impostor.html",

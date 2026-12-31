@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FBFAF7">
+    <link rel="manifest" href="../../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../../icon-192.png">
+    <title>Cores com Dicas - Rally</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FBFAF7'/%3E%3Ctext x='50' y='50' text-anchor='middle' dominant-baseline='central' font-family='Outfit, Arial, sans-serif' font-weight='900' font-size='78' fill='%23FF6B8A'%3ER%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="corescomdicas.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script defer src="https://unpkg.com/lucide@0.575.0/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <main class="container">
+
+        <!-- ================= INÍCIO ================= -->
+        <section id="homeScreen" class="screen-wrap">
+            <div class="top-bar">
+                <button class="icon-button" id="exitBtn" aria-label="Voltar à Rally">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Cores com Dicas</h1>
+                </header>
+
+                <div class="panel-divider"></div>
+
+                <div class="panel-rules">
+                    <h2 class="panel-subtitle">Como jogar?</h2>
+                    <p class="panel-desc">
+                        Na sua vez, você vê uma <strong>cor secreta</strong> no tabuleiro e dá uma dica de
+                        <strong>uma palavra</strong> — sem falar o nome da cor! Os outros marcam onde acham que ela está.
+                    </p>
+                    <p class="panel-desc">
+                        Depois você dá uma segunda dica, de <strong>duas palavras</strong>, e todo mundo marca de novo.
+                        Quanto mais perto da cor secreta, mais pontos: <strong>3</strong> no centro,
+                        <strong>2</strong> ao redor e <strong>1</strong> na borda da área. Quem deu a dica ganha
+                        1 ponto por marcador dentro da área.
+                    </p>
+                </div>
+
+                <div class="panel-divider"></div>
+
+                <div class="mode-grid">
+                    <button type="button" class="mode-btn" id="playBtn">
+                        <i data-lucide="users"></i> Juntos
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= CONFIGURAÇÃO ================= -->
+        <section id="configScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button" data-back="home" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Nova Partida</h1>
+                    <p>Modo Juntos</p>
+                </header>
+
+                <div class="config-block">
+                    <div class="config-label-row">
+                        <span class="config-label">Jogadores</span>
+                        <span class="config-count" id="playersCount">0 / 10</span>
+                    </div>
+                    <div class="add-player-row">
+                        <input type="text" id="playerNameInput" placeholder="Nome do jogador" maxlength="20" autocomplete="off">
+                        <button type="button" class="btn btn-primary add-player-btn" id="addPlayerBtn" aria-label="Adicionar jogador">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                    <ul class="players-list" id="playersList"></ul>
+                </div>
+
+                <div class="config-block">
+                    <span class="config-label">Voltas (cada um dá dica uma vez por volta)</span>
+                    <div class="segment-row" id="roundsRow">
+                        <button type="button" class="segment-btn active" data-rounds="1">1 volta</button>
+                        <button type="button" class="segment-btn" data-rounds="2">2 voltas</button>
+                        <button type="button" class="segment-btn" data-rounds="3">3 voltas</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block" id="startBtn">
+                    <i data-lucide="play"></i> Começar
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= PASSAR O CELULAR ================= -->
+        <section id="passScreen" class="screen-wrap hidden">
+            <div class="card-panel pass-panel">
+                <div class="round-badge" id="passBadge">Rodada 1</div>
+                <div class="pass-icon"><i data-lucide="smartphone"></i></div>
+                <h2 class="display-title" id="passTitle">Passe o celular</h2>
+                <p class="subtitle" id="passSubtitle"></p>
+                <button type="button" class="btn btn-primary btn-block" id="passBtn">
+                    <i data-lucide="eye"></i> Sou eu, mostrar
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= COR SECRETA / DICA ================= -->
+        <section id="cueScreen" class="screen-wrap hidden">
+            <div class="card-panel">
+                <div class="round-badge" id="cueBadge">Rodada 1</div>
+                <h2 class="display-title" id="cueTitle">Sua cor secreta</h2>
+                <p class="subtitle" id="cueSubtitle"></p>
+                <div class="target-swatch" id="targetSwatch"></div>
+                <div class="board board-mini" id="cueBoard"></div>
+                <button type="button" class="btn btn-primary btn-block" id="cueDoneBtn">
+                    <i data-lucide="check"></i> Dei a dica, esconder
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= MARCAR NO TABULEIRO ================= -->
+        <section id="guessScreen" class="screen-wrap hidden">
+            <div class="card-panel">
+                <div class="round-badge" id="guessBadge">Rodada 1</div>
+                <h2 class="display-title" id="guessTitle">Onde está a cor?</h2>
+                <p class="subtitle" id="guessSubtitle"></p>
+                <div class="board" id="guessBoard"></div>
+                <div class="guess-preview">
+                    <div class="preview-swatch" id="previewSwatch"></div>
+                    <span id="previewText">Toque numa cor do tabuleiro</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-block" id="confirmGuessBtn" disabled>
+                    <i data-lucide="map-pin"></i> Marcar aqui
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= REVELAÇÃO ================= -->
+        <section id="revealScreen" class="screen-wrap hidden">
+            <div class="card-panel">
+                <div class="round-badge" id="revealBadge">Rodada 1</div>
+                <h2 class="display-title">A cor era essa!</h2>
+                <p class="subtitle" id="revealSubtitle"></p>
+                <div class="board" id="revealBoard"></div>
+                <ul class="score-list" id="revealScores"></ul>
+                <button type="button" class="btn btn-primary btn-block" id="nextBtn">
+                    <i data-lucide="arrow-right"></i> Próxima rodada
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= FIM ================= -->
+        <section id="finalScreen" class="screen-wrap hidden">
+            <div class="card-panel">
+                <h2 class="display-title">Fim de jogo!</h2>
+                <p class="subtitle" id="finalSubtitle"></p>
+                <div class="podium" id="podium"></div>
+                <ul class="score-list" id="finalScores"></ul>
+                <button type="button" class="btn btn-primary btn-block" id="playAgainBtn">
+                    <i data-lucide="rotate-ccw"></i> Jogar de novo
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" id="backHomeBtn">
+                    <i data-lucide="home"></i> Voltar ao início
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module" src="corescomdicas.js"></script>
+</body>
+</html>

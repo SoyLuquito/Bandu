@@ -5,7 +5,7 @@
 // frescos, sem misturar versao nova com arquivo velho do cache), com o
 // cache como reserva offline. Firebase/Google APIs sempre rede.
 
-const CACHE = 'rally-v0.5.0-21';
+const CACHE = 'rally-v0.5.0-22';
 
 const PRECACHE = [
     './',
@@ -52,6 +52,9 @@ const PRECACHE = [
     './jogos/meupar/meupar.html',
     './jogos/meupar/meupar.css',
     './jogos/meupar/meupar.js',
+    './jogos/corescomdicas/corescomdicas.html',
+    './jogos/corescomdicas/corescomdicas.css',
+    './jogos/corescomdicas/corescomdicas.js',
 ];
 
 const CDN_PRECACHE = [
