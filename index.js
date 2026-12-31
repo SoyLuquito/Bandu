@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".',
                 'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
                 'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.',
-                'Stop no celular: sala online estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
+                'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
             ]
         },
         {
@@ -219,9 +219,9 @@ document.addEventListener('DOMContentLoaded', () => {
             "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
             "players": "2+ jogadores",
             "device": "Juntos ou Online",
-            "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Jogue no papel ou no celular, cada um no seu, com avaliação das respostas e pontuação.",
+            "description": "Uma letra é sorteada e todos preenchem as categorias começando com ela. O primeiro a gritar STOP! encerra a rodada. Jogue no papel ou online, cada um no seu celular, com avaliação das respostas e pontuação.",
             "updates": [
-                'Novo modo "No celular": jogo online no estilo Stopots.'
+                'Novo modo Online: jogo no estilo Stopots.'
             ]
         },
         {
