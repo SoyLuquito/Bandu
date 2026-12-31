@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         onlineMenu: document.getElementById('onlineMenuScreen'),
         lobby: document.getElementById('lobbyScreen'),
         play: document.getElementById('playScreen'),
+        stop: document.getElementById('stopScreen'),
         eval: document.getElementById('evalScreen'),
         roundResult: document.getElementById('roundResultScreen'),
         final: document.getElementById('finalScreen')
@@ -707,7 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return answers;
     }
     async function saveAnswers() {
-        if (!online.roomRef || !online.roomData || online.roomData.status !== 'jogando') return;
+        if (!online.roomRef || !online.roomData || !['jogando', 'parada'].includes(online.roomData.status)) return;
         try {
             await updateDoc(online.roomRef, {
                 [`jogo.respostas.${online.uid}`]: currentAnswers()
@@ -763,15 +764,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     async function endWriting(stopPorUid) {
-        if (!online.roomRef || !online.roomData || online.roomData.status !== 'jogando') return;
+        if (!online.roomRef || !online.roomData || !['jogando', 'parada'].includes(online.roomData.status)) return;
         try {
             await updateDoc(online.roomRef, {
-                status: 'avaliacao',
+                status: 'parada',
                 'jogo.stopPor': stopPorUid,
-                'jogo.temaAvaliacao': 0,
-                'jogo.votos': {}
+                'jogo.paradaEm': Date.now()
             });
         } catch (e) { console.error(e); }
+    }
+
+    function renderStop(data) {
+        const jogo = data.jogo;
+        const stopper = jogo.stopPor ? data.jogadores[jogo.stopPor] : null;
+        document.getElementById('stopWho').textContent = stopper
+            ? `${stopper.nome} pediu STOP!`
+            : 'Tempo esgotado!';
+        if (online.timerId) clearInterval(online.timerId);
+        const tick = () => {
+            if (!online.roomData || online.roomData.status !== 'parada') {
+                clearInterval(online.timerId); online.timerId = null; return;
+            }
+            const left = 5 - (Date.now() - jogo.paradaEm) / 1000;
+            document.getElementById('stopCount').textContent =
+                left > 0 ? `Avaliação em ${Math.ceil(left)}s...` : 'Indo para a avaliação...';
+            if (left <= 0) maybeAdvanceOnline();
+        };
+        tick();
+        online.timerId = setInterval(tick, 250);
     }
 
     // ---------- Avaliação ----------
@@ -836,8 +856,22 @@ document.addEventListener('DOMContentLoaded', () => {
             : '<i data-lucide="check"></i> Avaliar';
         const votesCount = Object.keys(jogo.votos || {}).length;
         const total = playersArray(data).length;
-        document.getElementById('evalHint').textContent =
-            `${votesCount} de ${total} já avaliaram este tema.`;
+        const hint = document.getElementById('evalHint');
+        if (online.timerId) clearInterval(online.timerId);
+        const tick = () => {
+            if (!online.roomData || online.roomData.status !== 'avaliacao' ||
+                online.roomData.jogo.temaAvaliacao !== temaIdx) {
+                clearInterval(online.timerId); online.timerId = null; return;
+            }
+            const left = jogo.avaliacaoInicioEm
+                ? 10 - (Date.now() - jogo.avaliacaoInicioEm) / 1000 : 10;
+            hint.textContent = left > 0
+                ? `${votesCount} de ${total} já avaliaram · ${Math.ceil(left)}s para avaliar`
+                : 'Tempo de avaliação esgotado...';
+            if (left <= 0) maybeAdvanceOnline();
+        };
+        tick();
+        online.timerId = setInterval(tick, 250);
         refreshIcons();
     }
 
@@ -969,6 +1003,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!data) return;
         if (data.status === 'lobby') { showScreen('lobby'); renderLobby(data); }
         else if (data.status === 'jogando') { showScreen('play'); renderPlay(data); }
+        else if (data.status === 'parada') {
+            if (online.savedStopRound !== data.jogo.rodada) {
+                online.savedStopRound = data.jogo.rodada;
+                saveAnswers();
+            }
+            showScreen('stop'); renderStop(data);
+        }
         else if (data.status === 'avaliacao') {
             if (online.timerId) { clearInterval(online.timerId); online.timerId = null; }
             showScreen('eval'); renderEval(data);
@@ -979,10 +1020,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function maybeAdvanceOnline() {
         const data = online.roomData;
-        if (!data || !online.isHost || data.status !== 'avaliacao') return;
+        if (!data) return;
+        if (data.status === 'parada') {
+            if (Date.now() - data.jogo.paradaEm < 5000) return;
+            const key = `parada-${data.jogo.rodada}`;
+            if (online.lastPhaseKey === key) return;
+            online.lastPhaseKey = key;
+            try {
+                await updateDoc(online.roomRef, {
+                    status: 'avaliacao',
+                    'jogo.temaAvaliacao': 0,
+                    'jogo.votos': {},
+                    'jogo.avaliacaoInicioEm': Date.now()
+                });
+            } catch (e) { console.error(e); online.lastPhaseKey = ''; }
+            return;
+        }
+        if (!online.isHost || data.status !== 'avaliacao') return;
         const players = playersArray(data);
         const votes = data.jogo.votos || {};
-        if (Object.keys(votes).length < players.length) return;
+        const evalExpired = data.jogo.avaliacaoInicioEm &&
+            Date.now() - data.jogo.avaliacaoInicioEm >= 10000;
+        if (Object.keys(votes).length < players.length && !evalExpired) return;
         const temaIdx = data.jogo.temaAvaliacao;
         const phaseKey = `eval-${data.jogo.rodada}-${temaIdx}`;
         if (online.lastPhaseKey === phaseKey) return;
@@ -995,7 +1054,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 await updateDoc(online.roomRef, {
                     'jogo.pontosTema': pontosTema,
                     'jogo.temaAvaliacao': temaIdx + 1,
-                    'jogo.votos': {}
+                    'jogo.votos': {},
+                    'jogo.avaliacaoInicioEm': Date.now()
                 });
             } else {
                 const pontosRodada = {};
