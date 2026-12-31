@@ -16,11 +16,13 @@ const PLAYER_COLORS = ['#E03131', '#1971C2', '#2B8A3E', '#F08C00', '#9C36B5',
     '#0C8599', '#E64980', '#5F3DC4', '#66A80F', '#343A40'];
 
 function cellColor(col, row) {
+    // OKLCH: espaço perceptivo — casas vizinhas ficam igualmente
+    // diferentes para o olho, sem regiões apertadas demais.
     const hue = col * (360 / COLS);
-    const light = 90 - row * 5; // 90% (topo, clarinho) até 15% (embaixo, escuro)
-    const distCenter = Math.abs(row - (ROWS - 1) / 2) / ((ROWS - 1) / 2);
-    const sat = Math.round(92 - distCenter * 38);
-    return `hsl(${hue}, ${sat}%, ${light}%)`;
+    const t = row / (ROWS - 1);                    // 0 topo, 1 embaixo
+    const light = 0.94 - t * 0.70;                 // 94% clarinho até 24% escuro
+    const chroma = 0.035 + 0.135 * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * t)), 0.8);
+    return `oklch(${light.toFixed(3)} ${chroma.toFixed(3)} ${hue})`;
 }
 
 const state = {
