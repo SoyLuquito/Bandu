@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         onlineMenu: document.getElementById('onlineMenuScreen'),
         lobby: document.getElementById('lobbyScreen'),
         play: document.getElementById('playScreen'),
+        drawOnline: document.getElementById('drawOnlineScreen'),
         stop: document.getElementById('stopScreen'),
         eval: document.getElementById('evalScreen'),
         roundResult: document.getElementById('roundResultScreen'),
@@ -571,7 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert(`Só há ${active.length} letras ativas para ${rodadas} rodadas. Ative mais letras ou diminua as rodadas.`);
             return;
         }
-        const updates = { status: 'jogando', jogo: newRound(data, 1, [], shuffle(data.config.temas)) };
+        const updates = { status: 'sorteio', jogo: newRound(data, 1, [], shuffle(data.config.temas)) };
         players.forEach(p => { updates[`jogadores.${p.uid}.pontosTotal`] = 0; });
         try { await updateDoc(online.roomRef, updates); } catch (e) { console.error(e); }
     });
@@ -585,7 +586,8 @@ document.addEventListener('DOMContentLoaded', () => {
             temas: temasOrdem || data.config.temas,
             letra,
             letrasUsadas: [...letrasUsadas, letra],
-            inicioEm: Date.now(),
+            sorteioEm: Date.now(),
+            inicioEm: null,
             respostas: {},
             stopPor: null,
             temaAvaliacao: 0,
@@ -667,6 +669,39 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshIcons();
     }
 
+    // ---------- Sorteio da letra ----------
+    function renderDraw(data) {
+        const jogo = data.jogo;
+        document.getElementById('drawOnlineBadge').textContent =
+            `Rodada ${jogo.rodada} de ${data.config.rodadas}`;
+        const letterEl = document.getElementById('drawOnlineLetter');
+        const titleEl = document.getElementById('drawOnlineTitle');
+        const pool = ALPHABET.filter(l => !data.config.letrasDesativadas.includes(l));
+        if (online.timerId) clearInterval(online.timerId);
+        let myTimer;
+        const tick = () => {
+            if (!online.roomData || online.roomData.status !== 'sorteio') {
+                clearInterval(myTimer); return;
+            }
+            const elapsed = Date.now() - jogo.sorteioEm;
+            if (elapsed < 2200) {
+                titleEl.textContent = 'Sorteando...';
+                letterEl.classList.add('rolling');
+                letterEl.classList.remove('picked');
+                letterEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+            } else {
+                titleEl.textContent = `Letra ${jogo.letra}!`;
+                letterEl.classList.remove('rolling');
+                letterEl.classList.add('picked');
+                letterEl.textContent = jogo.letra;
+                if (elapsed >= 3200) maybeAdvanceOnline();
+            }
+        };
+        tick();
+        myTimer = setInterval(tick, 90);
+        online.timerId = myTimer;
+    }
+
     // ---------- Rodada ----------
     function renderPlay(data) {
         const jogo = data.jogo;
@@ -731,9 +766,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startPlayTimer(data) {
         if (online.timerId) clearInterval(online.timerId);
+        let myTimer;
         const tick = () => {
             if (!online.roomData || online.roomData.status !== 'jogando') {
-                clearInterval(online.timerId); online.timerId = null; return;
+                clearInterval(myTimer); return;
             }
             const elapsed = (Date.now() - data.jogo.inicioEm) / 1000;
             const fill = document.getElementById('timeBarFill');
@@ -755,7 +791,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
         tick();
-        online.timerId = setInterval(tick, 250);
+        myTimer = setInterval(tick, 250);
+        online.timerId = myTimer;
     }
 
     document.getElementById('stopBtn').addEventListener('click', async () => {
@@ -781,9 +818,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${stopper.nome} pediu STOP!`
             : 'Tempo esgotado!';
         if (online.timerId) clearInterval(online.timerId);
+        let myTimer;
         const tick = () => {
             if (!online.roomData || online.roomData.status !== 'parada') {
-                clearInterval(online.timerId); online.timerId = null; return;
+                clearInterval(myTimer); return;
             }
             const left = 5 - (Date.now() - jogo.paradaEm) / 1000;
             document.getElementById('stopCount').textContent =
@@ -791,7 +829,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (left <= 0) maybeAdvanceOnline();
         };
         tick();
-        online.timerId = setInterval(tick, 250);
+        myTimer = setInterval(tick, 250);
+        online.timerId = myTimer;
     }
 
     // ---------- Avaliação ----------
@@ -827,24 +866,42 @@ document.addEventListener('DOMContentLoaded', () => {
             online.renderKey = key;
             online.evalSelected = new Set();
         }
+        // Palavra igual (mesma grafia) aparece uma vez so, valendo para
+        // todos que colocaram; ordem alfabetica, brancos no fim.
+        const groups = new Map();
+        playersArray(data).forEach(p => {
+            const word = ((jogo.respostas[p.uid] || {})[temaIdx] || '').trim();
+            const keyWord = word || '\u0000branco';
+            if (!groups.has(keyWord)) groups.set(keyWord, { word, uids: [] });
+            groups.get(keyWord).uids.push(p.uid);
+        });
+        const ordered = [...groups.values()].sort((a, b) => {
+            if (!a.word) return 1;
+            if (!b.word) return -1;
+            return normalizeWord(a.word).localeCompare(normalizeWord(b.word));
+        });
         const list = document.getElementById('evalList');
-        list.innerHTML = evalOrder(data, temaIdx).map(uid => {
-            const word = ((jogo.respostas[uid] || {})[temaIdx] || '').trim();
-            const auto = isAutoInvalid(word, jogo.letra);
-            const selected = auto || online.evalSelected.has(uid);
-            const display = word || '(em branco)';
-            const tag = auto
-                ? `<span class="eval-tag">${word ? 'inválida' : 'sem resposta'}</span>`
-                : (selected ? '<span class="eval-tag">não válida</span>' : '');
+        list.innerHTML = ordered.map(group => {
+            const auto = isAutoInvalid(group.word, jogo.letra);
+            const selected = auto || group.uids.some(uid => online.evalSelected.has(uid));
+            const display = group.word || '(em branco)';
+            const tags = [];
+            if (group.uids.length > 1) tags.push(`${group.uids.length} jogadores`);
+            if (auto) tags.push(group.word ? 'inválida' : 'sem resposta');
+            else if (selected) tags.push('não válida');
+            const tag = tags.length ? `<span class="eval-tag">${tags.join(' · ')}</span>` : '';
             return `<li><button type="button" class="eval-word ${selected ? 'selected' : ''} ${auto || voted ? 'locked' : ''}"
-                data-eval-uid="${uid}" ${auto || voted ? 'disabled' : ''}>
+                data-eval-uids="${group.uids.join(',')}" ${auto || voted ? 'disabled' : ''}>
                 <span>${escapeHtml(display)}</span>${tag}</button></li>`;
         }).join('');
-        list.querySelectorAll('[data-eval-uid]').forEach(btn => {
+        list.querySelectorAll('[data-eval-uids]').forEach(btn => {
             btn.addEventListener('click', () => {
-                const uid = btn.dataset.evalUid;
-                if (online.evalSelected.has(uid)) online.evalSelected.delete(uid);
-                else online.evalSelected.add(uid);
+                const uids = btn.dataset.evalUids.split(',');
+                const allSelected = uids.every(uid => online.evalSelected.has(uid));
+                uids.forEach(uid => {
+                    if (allSelected) online.evalSelected.delete(uid);
+                    else online.evalSelected.add(uid);
+                });
                 renderEval(online.roomData);
             });
         });
@@ -858,20 +915,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = playersArray(data).length;
         const hint = document.getElementById('evalHint');
         if (online.timerId) clearInterval(online.timerId);
+        let myTimer;
         const tick = () => {
             if (!online.roomData || online.roomData.status !== 'avaliacao' ||
                 online.roomData.jogo.temaAvaliacao !== temaIdx) {
-                clearInterval(online.timerId); online.timerId = null; return;
+                clearInterval(myTimer); return;
             }
             const left = jogo.avaliacaoInicioEm
-                ? 10 - (Date.now() - jogo.avaliacaoInicioEm) / 1000 : 10;
+                ? 15 - (Date.now() - jogo.avaliacaoInicioEm) / 1000 : 15;
+            const bar = document.getElementById('evalBarFill');
+            if (bar) {
+                bar.style.width = `${Math.max(0, (left / 15) * 100)}%`;
+                bar.classList.toggle('urgent', left <= 5);
+            }
             hint.textContent = left > 0
-                ? `${votesCount} de ${total} já avaliaram · ${Math.ceil(left)}s para avaliar`
+                ? `${votesCount} de ${total} já avaliaram`
                 : 'Tempo de avaliação esgotado...';
             if (left <= 0) maybeAdvanceOnline();
         };
         tick();
-        online.timerId = setInterval(tick, 250);
+        myTimer = setInterval(tick, 250);
+        online.timerId = myTimer;
         refreshIcons();
     }
 
@@ -956,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await updateDoc(online.roomRef, { status: 'fim' });
             } else {
                 await updateDoc(online.roomRef, {
-                    status: 'jogando',
+                    status: 'sorteio',
                     jogo: newRound(data, data.jogo.rodada + 1, data.jogo.letrasUsadas, data.jogo.temas)
                 });
             }
@@ -1002,6 +1066,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = online.roomData;
         if (!data) return;
         if (data.status === 'lobby') { showScreen('lobby'); renderLobby(data); }
+        else if (data.status === 'sorteio') { showScreen('drawOnline'); renderDraw(data); }
         else if (data.status === 'jogando') { showScreen('play'); renderPlay(data); }
         else if (data.status === 'parada') {
             if (online.savedStopRound !== data.jogo.rodada) {
@@ -1021,6 +1086,19 @@ document.addEventListener('DOMContentLoaded', () => {
     async function maybeAdvanceOnline() {
         const data = online.roomData;
         if (!data) return;
+        if (data.status === 'sorteio') {
+            if (Date.now() - data.jogo.sorteioEm < 3200) return;
+            const key = `sorteio-${data.jogo.rodada}`;
+            if (online.lastPhaseKey === key) return;
+            online.lastPhaseKey = key;
+            try {
+                await updateDoc(online.roomRef, {
+                    status: 'jogando',
+                    'jogo.inicioEm': Date.now()
+                });
+            } catch (e) { console.error(e); online.lastPhaseKey = ''; }
+            return;
+        }
         if (data.status === 'parada') {
             if (Date.now() - data.jogo.paradaEm < 5000) return;
             const key = `parada-${data.jogo.rodada}`;
@@ -1040,7 +1118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const players = playersArray(data);
         const votes = data.jogo.votos || {};
         const evalExpired = data.jogo.avaliacaoInicioEm &&
-            Date.now() - data.jogo.avaliacaoInicioEm >= 10000;
+            Date.now() - data.jogo.avaliacaoInicioEm >= 15000;
         if (Object.keys(votes).length < players.length && !evalExpired) return;
         const temaIdx = data.jogo.temaAvaliacao;
         const phaseKey = `eval-${data.jogo.rodada}-${temaIdx}`;

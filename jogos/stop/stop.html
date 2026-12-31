@@ -286,6 +286,18 @@
             </div>
         </section>
 
+        <!-- ================= ONLINE: SORTEIO ================= -->
+        <section id="drawOnlineScreen" class="screen-wrap hidden">
+            <div class="card-panel draw-panel">
+                <div class="round-badge" id="drawOnlineBadge">Rodada 1</div>
+                <h2 class="display-title" id="drawOnlineTitle">Sorteando...</h2>
+                <p class="subtitle">Preparem-se!</p>
+                <div class="letter-display">
+                    <span class="letter-drawing" id="drawOnlineLetter">?</span>
+                </div>
+            </div>
+        </section>
+
         <!-- ================= ONLINE: RODADA ================= -->
         <section id="playScreen" class="screen-wrap hidden">
             <div class="top-bar">
@@ -339,6 +351,7 @@
                 </header>
                 <div class="panel-divider"></div>
                 <ul class="eval-list" id="evalList"></ul>
+                <div class="time-bar"><div class="time-bar-fill" id="evalBarFill"></div></div>
                 <button type="button" class="btn btn-primary btn-block" id="evalSubmitBtn">
                     <i data-lucide="check"></i> Avaliar
                 </button>
