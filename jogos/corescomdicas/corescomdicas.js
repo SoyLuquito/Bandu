@@ -165,9 +165,19 @@ function markerLabel(playerIdx) {
     return name;
 }
 
+function axisLabel(text) {
+    const d = document.createElement('div');
+    d.className = 'axis-label';
+    d.textContent = text;
+    return d;
+}
+
 function buildBoard(el, { onTap = null, showTarget = false, showFrame = false } = {}) {
     el.innerHTML = '';
+    el.appendChild(axisLabel(''));
+    for (let col = 0; col < COLS; col++) el.appendChild(axisLabel(String(col + 1)));
     for (let row = 0; row < ROWS; row++) {
+        el.appendChild(axisLabel(String.fromCharCode(65 + row)));
         for (let col = 0; col < COLS; col++) {
             const cell = document.createElement('div');
             cell.className = 'board-cell';
@@ -261,9 +271,12 @@ function buildZoom(el) {
     const R = 4; // 9x9 ao redor da cor
     const c0 = Math.max(0, Math.min(COLS - (2 * R + 1), state.target.col - R));
     const r0 = Math.max(0, Math.min(ROWS - (2 * R + 1), state.target.row - R));
-    el.style.gridTemplateColumns = `repeat(${2 * R + 1}, 1fr)`;
+    el.style.gridTemplateColumns = `18px repeat(${2 * R + 1}, 1fr)`;
     el.innerHTML = '';
+    el.appendChild(axisLabel(''));
+    for (let col = c0; col < c0 + 2 * R + 1; col++) el.appendChild(axisLabel(String(col + 1)));
     for (let row = r0; row < r0 + 2 * R + 1; row++) {
+        el.appendChild(axisLabel(String.fromCharCode(65 + row)));
         for (let col = c0; col < c0 + 2 * R + 1; col++) {
             const cell = document.createElement('div');
             cell.className = 'board-cell';
