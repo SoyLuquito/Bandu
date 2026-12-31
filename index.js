@@ -32,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Agora dá para instalar o Rally na tela inicial e jogar os modos locais sem internet.',
                 'Os nomes dos jogadores ficam salvos para a próxima partida, sem redigitar todo mundo.',
                 'Impostor, Quem é meu par? e Mímica: personagem agora mostra a obra como tag embaixo do nome (ex.: Simba / O Rei Leão).',
-                'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".'
+                'Futebol com dicas por país: jogador inglês, time espanhol e assim por diante, em vez de só "europeu" ou "sul-americano".',
+                'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.'
             ]
         },
         {
@@ -41,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             items: [
                 'Mímica: novos temas "Disney" e "Teatro Musical". Novo modo "Quem acertou, faz a mímica". Agora com 3 opções de palavra na hora de fazer a mímica e opção de tempo ilimitado.',
                 'Impostor: novos temas "Disney" e "Teatro Musical". No modo "Sem dica", o impostor agora recebe apenas o tema do jogo (Objetos, Profissões, Marvel & DC, etc.).',
-                'Quem é meu par?: novos temas "Disney" e "Teatro Musical". Novo modo "Infiltrado". No modo "Sem dica", o impostor agora recebe apenas o tema do jogo. Modo Online ativo (em testes).',
+                'Quem é meu par?: novos temas "Disney" e "Teatro Musical". Novo modo "Infiltrado". No modo "Sem dica", o impostor agora recebe apenas o tema do jogo. Modo Online ativo.',
                 'Atualizações gerais em todos os jogos para qualidade de vida.'
             ]
         },
@@ -221,13 +222,17 @@ document.addEventListener('DOMContentLoaded', () => {
             "url": "/jogos/acerteotempo/acerteotempo.html",
             "search": "acerte o tempo acerteotempo tempo",
             "playersMin": 2,
-            "modes": "shared",
+            "modes": "shared each",
+            "updated": true,
             "title": "Acerte o Tempo",
             "icon": "timer",
             "bg": "linear-gradient(135deg, #FFC078 0%, #FF8FA3 100%)",
             "players": "2+ jogadores",
-            "device": "Juntos",
-            "description": "Um tempo entre 0 e 10 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!"
+            "device": "Juntos ou Online",
+            "description": "Um tempo entre 0 e 10 segundos é sorteado secretamente. Aperte o botão para iniciar e tente parar no momento certo, confiando apenas na sua intuição!",
+            "updates": [
+                "Agora com modo Online: crie uma sala, mande o código e jogue cada um no seu celular, no Rei da Festa e no Impostor."
+            ]
         },
         {
             "url": "/jogos/corescomdicas/corescomdicas.html",
@@ -344,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 "Novos temas \"Disney\" e \"Teatro Musical\".",
                 "Novo modo \"Infiltrado\".",
                 "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo.",
-                "Modo Online ativo (em testes).",
+                "Modo Online ativo.",
                 "Personagens com a obra junto e futebol com dicas por país."
             ]
         }

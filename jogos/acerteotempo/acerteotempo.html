@@ -20,8 +20,57 @@
 
     <main class="container">
 
-        <!-- ================= FASE 1: CONFIGURAÇÃO ================= -->
-        <section id="configScreen" class="screen-wrap">
+        
+        <!-- ================= MENU DE MODOS ================= -->
+        <section id="modeMenuScreen" class="screen-wrap">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="modeMenu" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top-compact" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Acerte o Tempo</h1>
+                </header>
+
+                <div class="panel-divider"></div>
+
+                <div class="panel-rules">
+                    <h2 class="panel-subtitle">Como jogar?</h2>
+                    <p class="panel-desc">
+                        Um tempo entre <strong>0 e 10 segundos</strong> é sorteado secretamente.
+                        Cada jogador, na sua vez, <strong>inicia e para o cronômetro</strong> confiando apenas na intuição.
+                        Quem parar mais perto do tempo sorteado vence a rodada!
+                    </p>
+                    <p class="panel-desc">
+                        No modo <strong>Impostor</strong>, todos veem o tempo real, menos os impostores,
+                        que recebem só uma <strong>margem</strong>. No final, todos votam em quem acham que é impostor.
+                    </p>
+                </div>
+
+                <div class="panel-divider"></div>
+
+                <div class="home-actions">
+                    <button type="button" class="btn btn-primary btn-block" id="modeLocalBtn">
+                        <i data-lucide="users"></i> Juntos
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-block" id="modeOnlineBtn">
+                        <i data-lucide="smartphone"></i> Online
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+<!-- ================= FASE 1: CONFIGURAÇÃO ================= -->
+        <section id="configScreen" class="screen-wrap hidden">
             <div class="top-bar">
                 <button class="icon-button exit-btn" data-exit-btn aria-label="Voltar à Rally">
                     <i data-lucide="arrow-left"></i>
@@ -439,6 +488,429 @@
             </button>
         </section>
 
+
+        <!-- ================= ONLINE: MENU ================= -->
+        <section id="onlineMenuScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="onlineMenu" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Online</h1>
+                    <p>Crie ou entre em uma sala</p>
+                </header>
+
+                <div class="panel-divider"></div>
+
+                <div class="home-actions">
+                    <button type="button" class="btn btn-primary btn-block" id="createRoomBtn">
+                        <i data-lucide="plus-circle"></i> Criar Sala
+                    </button>
+
+                    <div class="join-box">
+                        <input type="text" id="joinCodeInput" class="code-input" placeholder="CÓDIGO" maxlength="6" autocomplete="off" spellcheck="false">
+                        <button type="button" class="btn btn-secondary" id="joinRoomBtn">
+                            <i data-lucide="log-in"></i> Entrar
+                        </button>
+                    </div>
+
+                    <p class="home-hint">Crie uma sala e mande o código pros amigos.</p>
+                </div>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: LOBBY ================= -->
+        <section id="lobbyScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="lobby" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top-compact" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <header class="panel-header">
+                    <h1>Sala</h1>
+                    <div class="room-code-wrapper">
+                        <p class="room-code-display masked" id="lobbyRoomCode">------</p>
+                        <button type="button" class="room-code-toggle" id="roomCodeToggle" aria-label="Mostrar código">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="host-config hidden" id="hostConfig">
+                    <div class="config-group">
+                        <label class="config-label">Modo de Jogo</label>
+                        <div class="segmented-control" id="onlineModeGroup">
+                            <button type="button" class="segment-btn active" data-mode="party">
+                                <i data-lucide="party-popper"></i> Rei da Festa
+                            </button>
+                            <button type="button" class="segment-btn" data-mode="impostor">
+                                <i data-lucide="user-x"></i> Impostor
+                            </button>
+                        </div>
+                    </div>
+                    <div class="config-group" id="onlineMetaGroup">
+                        <label class="config-label">Meta de Pontos</label>
+                        <div class="chip-group" id="onlineMetaGroupChips">
+                            <button type="button" class="chip-btn" data-value="3">3</button>
+                            <button type="button" class="chip-btn active" data-value="5">5</button>
+                            <button type="button" class="chip-btn" data-value="7">7</button>
+                            <button type="button" class="chip-btn" data-value="10">10</button>
+                        </div>
+                    </div>
+                    <div class="config-group hidden" id="onlineImpGroup">
+                        <label class="config-label">Quantos impostores?</label>
+                        <div class="chip-group" id="onlineImpGroupChips">
+                            <button type="button" class="chip-btn active" data-value="1">1</button>
+                            <button type="button" class="chip-btn" data-value="2">2</button>
+                            <button type="button" class="chip-btn" data-value="3">3</button>
+                        </div>
+                        <p class="chip-hint" id="onlineImpHint"></p>
+                    </div>
+                </div>
+
+                <div class="players-section">
+                    <div class="players-header">
+                        <span>Jogadores</span>
+                        <span id="playerCount">0 / 10</span>
+                    </div>
+                    <ul class="players-list" id="playersList"></ul>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block hidden" id="startGameOnlineBtn">
+                    <i data-lucide="play"></i> Iniciar Partida
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" id="readyBtn">
+                    <i data-lucide="check"></i> Estou Pronto
+                </button>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: SORTEIO (Rei da Festa) ================= -->
+        <section id="onlineDrawScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel draw-panel">
+                <div class="round-badge" id="onlineDrawBadge">Rodada 1</div>
+                <h2 class="display-title">Tempo sorteado!</h2>
+                <p class="subtitle">Nesta rodada, o alvo é:</p>
+
+                <div class="draw-time" id="onlineDrawTime">00:00</div>
+
+                <p class="draw-warning">
+                    <i data-lucide="eye-off"></i>
+                    Memorize ou anote. O cronômetro não mostra o tempo correndo!
+                </p>
+
+                <button type="button" class="btn btn-primary btn-block btn-start hidden" id="onlineStartRoundBtn">
+                    <i data-lucide="play"></i> Começar Rodada
+                </button>
+                <p class="waiting-msg hidden" id="onlineDrawWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando o anfitrião começar...</span>
+                </p>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: REVELAÇÃO (Impostor) ================= -->
+        <section id="onlineRevealScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="round-badge" id="onlineRevealBadge">Rodada 1</div>
+                <h2 id="onlineRevealName" class="display-title">Nome</h2>
+                <p class="subtitle">Toque para revelar</p>
+
+                <div class="card-secret" id="onlineCardSecret">
+                    <div class="card-secret-inner">
+                        <div class="card-front">
+                            <i data-lucide="eye" class="card-front-icon"></i>
+                            <p>Toque para revelar</p>
+                        </div>
+                        <div class="card-back" id="onlineCardBack">
+                            <span class="card-back-label" id="onlineSecretLabel">Seu tempo</span>
+                            <h3 id="onlineSecretContent">00:00</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="waiting-msg hidden" id="onlineRevealWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando os outros jogadores...</span>
+                </p>
+                <button type="button" class="btn btn-primary btn-block hidden" id="onlineRevealConfirmBtn">
+                    <i data-lucide="check"></i> Entendi
+                </button>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: VEZ DO JOGADOR ================= -->
+        <section id="onlineActionScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel action-panel">
+                <div class="round-badge" id="onlineRoundBadge">Rodada 1</div>
+
+                <div class="target-time-badge">
+                    <span class="target-time-label">Alvo</span>
+                    <span class="target-time-value" id="onlineTargetDisplay">00:00</span>
+                </div>
+
+                <h2 id="onlineTurnName" class="display-title">Nome do Jogador</h2>
+                <p class="subtitle" id="onlineTurnSub">É a sua vez!</p>
+
+                <button type="button" class="big-timer-btn" id="onlineTimerBtn">
+                    <span class="big-timer-label" id="onlineTimerLabel">PLAY</span>
+                </button>
+
+                <p class="action-hint" id="onlineActionHint">Toque para iniciar o cronômetro</p>
+                <div id="onlineDoneList" class="results-list"></div>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: RESULTADOS DA RODADA (Rei da Festa) ================= -->
+        <section id="onlineResultsScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="round-badge" id="onlineResultsBadge">Rodada 1</div>
+                <h2 class="display-title">Resultados</h2>
+                <p class="subtitle" id="onlineResultsSub">Quem chegou mais perto?</p>
+
+                <div id="onlineResultsList" class="results-list"></div>
+
+                <div id="onlineWinnerBox" class="winner-box">
+                    <div class="winner-icon">
+                        <i data-lucide="trophy"></i>
+                    </div>
+                    <p class="winner-label">Vencedor(es) da rodada</p>
+                    <h3 class="winner-name" id="onlineRoundWinnerName">—</h3>
+                    <p class="winner-detail" id="onlineRoundWinnerDetail"></p>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block hidden" id="onlineNextRoundBtn">
+                    <i data-lucide="arrow-right"></i> Próxima Rodada
+                </button>
+                <p class="waiting-msg hidden" id="onlineResultsWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando o anfitrião...</span>
+                </p>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: FIM DE RODADA (Impostor) ================= -->
+        <section id="onlineRoundEndScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="round-badge" id="onlineRoundEndBadge">Rodada 1</div>
+                <h2 class="display-title">Todos jogaram!</h2>
+                <p class="subtitle">Confira os tempos e decidam</p>
+
+                <div id="onlineImpResultsList" class="results-list"></div>
+
+                <div class="next-round-choice hidden" id="onlineRoundEndChoice">
+                    <button type="button" class="btn btn-primary btn-block" id="onlineAddRoundBtn">
+                        +1 rodada
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-block" id="onlineVoteBtn">
+                        Votar agora
+                    </button>
+                </div>
+                <p class="result-confirm-count" id="onlineRoundEndHint">Rodada 1 de 3</p>
+                <p class="waiting-msg hidden" id="onlineRoundEndWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando o anfitrião decidir...</span>
+                </p>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: VOTAÇÃO (Impostor) ================= -->
+        <section id="onlineVoteScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="vote-header">
+                    <i data-lucide="vote"></i>
+                    <h2 id="onlineVoteTitle">Quem é o impostor?</h2>
+                    <p class="subtitle" id="onlineVoteSub">Todos votam</p>
+                </div>
+
+                <div class="vote-grid" id="onlineVoteGrid"></div>
+
+                <div class="vote-status hidden" id="onlineVoteStatus">
+                    <i data-lucide="check-circle"></i>
+                    <span>Você votou</span>
+                </div>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: RESULTADO FINAL (Impostor) ================= -->
+        <section id="onlineFinalScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="result-icon" id="onlineFinalIcon">
+                    <i data-lucide="help-circle"></i>
+                </div>
+                <h2 class="display-title" id="onlineFinalTitle">Resultado</h2>
+                <p class="subtitle" id="onlineFinalSub">Confira quem era o impostor</p>
+
+                <div class="vote-outcome">
+                    <p class="vote-outcome-line" id="onlineFinalVoteLabel">Os jogadores escolheram …</p>
+                    <p class="vote-outcome-line strong" id="onlineFinalCheck">Ele era o impostor</p>
+                </div>
+
+                <div class="result-reveal">
+                    <p class="result-label">O tempo real era</p>
+                    <h3 class="result-word" id="onlineFinalRealTime">00:00</h3>
+                    <p class="result-label" id="onlineFinalImpostorLabel">O impostor era</p>
+                    <div class="result-impostors" id="onlineFinalImpostors"></div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block hidden" id="onlinePlayAgainBtn">
+                    <i data-lucide="rotate-ccw"></i> Jogar novamente
+                </button>
+                <p class="waiting-msg hidden" id="onlineFinalWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando o anfitrião...</span>
+                </p>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
+        <!-- ================= ONLINE: CAMPEÃO (Rei da Festa) ================= -->
+        <section id="onlineWinnerScreen" class="screen-wrap hidden">
+            <div class="top-bar">
+                <button class="icon-button exit-btn" data-exit-btn data-back-level="game" aria-label="Voltar">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <button type="button" class="ad-banner ad-banner-top" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                    <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+                </button>
+            </div>
+
+            <div class="card-panel">
+                <div class="trophy-icon">
+                    <i data-lucide="trophy"></i>
+                </div>
+                <p class="subtitle">Temos um vencedor!</p>
+                <h1 id="onlineFinalWinnerName" class="winner-title">Nome Vencedor</h1>
+                <div id="onlineFinalScoreboard" class="final-scoreboard"></div>
+
+                <div class="winner-actions hidden" id="onlineWinnerActions">
+                    <button type="button" class="btn btn-primary btn-block" id="onlineRestartBtn">
+                        <i data-lucide="rotate-ccw"></i> Recomeçar Partida
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-block" id="onlineBackLobbyBtn">
+                        <i data-lucide="settings"></i> Voltar à Sala
+                    </button>
+                </div>
+                <p class="waiting-msg hidden" id="onlineWinnerWait">
+                    <i data-lucide="hourglass"></i>
+                    <span>Aguardando o anfitrião...</span>
+                </p>
+            </div>
+
+            <button type="button" class="ad-banner ad-banner-bottom" data-ad-banner aria-label="Apoie ou anuncie aqui">
+                <span class="ad-banner-text">Apoie ou anuncie aqui</span>
+            </button>
+        </section>
+
     </main>
 
     <!-- Overlay de transição de turno -->
@@ -462,6 +934,28 @@
         </div>
     </div>
 
+
+
+    <!-- Modal nome -->
+    <div class="modal-overlay hidden" id="nameModal">
+        <div class="modal-card">
+            <h3>Qual seu nome?</h3>
+            <p>Escolha um nome para os outros verem.</p>
+            <input type="text" id="nameInput" class="code-input name-input" placeholder="Seu nome" maxlength="15" autocomplete="off">
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelNameBtn">Cancelar</button>
+                <button class="btn btn-primary" id="confirmNameBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">Carregando...</p>
+        </div>
+    </div>
 
     <script type="module" src="acerteotempo.js"></script>
 </body>
