@@ -128,17 +128,15 @@
 
 body::before {    content: '';
     position: fixed;
-    top: -160px;
-    left: -300px;
-    right: -300px;
-    bottom: -160px;
+    inset: -45%;
     z-index: -2;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160' viewBox='0 0 300 160'%3E%3Cg fill='none' stroke='%23c9bda8' stroke-opacity='0.14' stroke-width='1.5' stroke-linecap='round' transform='rotate(-18 150 80)'%3E%3Cpath d='M0 20 Q37.5 0 75 20 T150 20 T225 20 T300 20'/%3E%3Cpath d='M0 50 Q37.5 30 75 50 T150 50 T225 50 T300 50'/%3E%3Cpath d='M0 80 Q37.5 60 75 80 T150 80 T225 80 T300 80'/%3E%3Cpath d='M0 110 Q37.5 90 75 110 T150 110 T225 110 T300 110'/%3E%3Cpath d='M0 140 Q37.5 120 75 140 T150 140 T225 140 T300 140'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 300px 160px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='60' viewBox='0 0 150 60'%3E%3Cpath d='M0 30 Q37.5 8 75 30 T150 30' fill='none' stroke='%23c9bda8' stroke-opacity='0.16' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size: 150px 60px;
     background-repeat: repeat;
-    animation: driftWavesDiagonal 32s linear infinite;
-    will-change: transform;}
+    transform: rotate(-18deg);
+    animation: driftWavesDiagonal 26s linear infinite;
+    will-change: background-position;}
 
 body::after {    content: '';
     position: fixed;
@@ -160,8 +158,8 @@ body::after {    content: '';
 @keyframes breathe {    0%   { transform: scale(1)    translate(0, 0);       opacity: 0.9; }
     100% { transform: scale(1.06) translate(8px, -6px);  opacity: 1; }}
 
-@keyframes driftWavesDiagonal {    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-300px, -160px, 0); }}
+@keyframes driftWavesDiagonal {    from { background-position: 0 0; }
+    to   { background-position: -150px 0; }}
 
 @keyframes gradientSlide {    0%   { background-position: 0% 50%; }
     100% { background-position: 200% 50%; }}

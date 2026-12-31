@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "search": "cores com dicas",
             "playersMin": 3,
             "modes": "shared",
-            "updated": true,
+            "badge": "new",
             "title": "Cores com Dicas",
             "icon": "palette",
             "bg": "linear-gradient(135deg, #FF8FA3 0%, #FFC078 100%)",
@@ -377,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.dataset.emoji = game.icon;
         card.dataset.bg = CARD_GRADIENTS[i % CARD_GRADIENTS.length];
         card.innerHTML = `
-            ${game.updated ? '<span class="card-badge-updated">Atualizado</span>' : ''}
+            ${game.badge === 'new' ? '<span class="card-badge-new">Novo</span>' : game.updated ? '<span class="card-badge-updated">Atualizado</span>' : ''}
             <div class="card-image" style="background: ${card.dataset.bg};">
                 <i data-lucide="${game.icon}" class="card-icon"></i>
             </div>

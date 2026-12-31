@@ -18,7 +18,7 @@ const PLAYER_COLORS = ['#E03131', '#1971C2', '#2B8A3E', '#F08C00', '#9C36B5',
 function cellColor(col, row) {
     // OKLCH: espaço perceptivo — casas vizinhas ficam igualmente
     // diferentes para o olho, sem regiões apertadas demais.
-    const hue = col * (360 / COLS);
+    const hue = 29 + col * (360 / COLS); // comeca no vermelho de verdade
     const t = row / (ROWS - 1);                    // 0 topo, 1 embaixo
     const light = 0.94 - t * 0.70;                 // 94% clarinho até 24% escuro
     const chroma = 0.035 + 0.135 * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * t)), 0.8);
