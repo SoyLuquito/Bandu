@@ -638,7 +638,7 @@ async function doCreateRoom(name) {
             jogo: null
         });
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = true;
         state.online.roomCodeVisible = false;
         hideLoading();
@@ -681,7 +681,7 @@ async function doJoinRoom(code, name) {
             [`jogadores.${state.online.uid}`]: { nome: state.online.playerName, pronto: false, pontos: 0 }
         });
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = false;
         state.online.roomCodeVisible = false;
         hideLoading();
@@ -699,7 +699,7 @@ async function doJoinRoom(code, name) {
 function listenToRoom(code) {
     if (state.online.unsubscribeRoom) state.online.unsubscribeRoom();
     const roomRef = doc(db, 'impostor_rooms', code);
-    state.online.roomRef = roomRef;
+    state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
     state.online.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
         if (state.gameMode !== 'online') return;
         if (!snap.exists()) {
@@ -730,7 +730,7 @@ function cleanupAndHome() {
     if (state.online.writeTimerInterval) clearInterval(state.online.writeTimerInterval);
     state.online.playerName = null;
     state.online.roomCode = null;
-    state.online.roomRef = null;
+    state.online.roomRef = null; try { sessionStorage.removeItem('rally:inRoom'); } catch (e) {}
     state.online.roomData = null;
     state.online.unsubscribeRoom = null;
     state.online.isHost = false;

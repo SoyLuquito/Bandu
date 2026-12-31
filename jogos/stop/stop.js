@@ -459,6 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function enterRoom(code, ref, isHost) {
         online.roomCode = code;
         online.roomRef = ref;
+        try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         online.isHost = isHost;
         online.renderKey = '';
         online.lastPhaseKey = '';
@@ -485,6 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (online.unsubscribe) { online.unsubscribe(); online.unsubscribe = null; }
         if (online.timerId) { clearInterval(online.timerId); online.timerId = null; }
         online.roomCode = null; online.roomRef = null; online.roomData = null;
+        try { sessionStorage.removeItem('rally:inRoom'); } catch (e) {}
         online.isHost = false; online.renderKey = ''; online.lastPhaseKey = '';
     }
 

@@ -1170,7 +1170,7 @@ async function doCreateRoom(name) {
         });
 
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = true;
         hideLoading();
         listenToRoom(code);
@@ -1220,7 +1220,7 @@ async function doJoinRoom(code, name) {
             }
         });
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = false;
         hideLoading();
         listenToRoom(code);
@@ -1234,7 +1234,7 @@ async function doJoinRoom(code, name) {
 function listenToRoom(code) {
     if (state.online.unsubscribeRoom) state.online.unsubscribeRoom();
     const roomRef = doc(db, 'partidas', code);
-    state.online.roomRef = roomRef;
+    state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
 
     state.online.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
         if (state.gameMode !== 'online') return;
@@ -2144,7 +2144,7 @@ function cleanupAndHome() {
     state.gameMode = null;
     state.online.roomCode = null;
     state.online.roomData = null;
-    state.online.roomRef = null;
+    state.online.roomRef = null; try { sessionStorage.removeItem('rally:inRoom'); } catch (e) {}
     state.online.isHost = false;
     state.online.myRole = null;
     state.online.myVote = null;

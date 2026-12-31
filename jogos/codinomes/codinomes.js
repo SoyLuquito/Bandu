@@ -1112,7 +1112,7 @@ async function createOnlineRoom() {
 
         await setDoc(roomRef, roomData);
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = true;
         state.online.roomCodeVisible = false;
         listenToRoom();
@@ -1166,7 +1166,7 @@ async function joinOnlineRoom(code) {
         });
 
         state.online.roomCode = code;
-        state.online.roomRef = roomRef;
+        state.online.roomRef = roomRef; try { sessionStorage.setItem('rally:inRoom', '1'); } catch (e) {}
         state.online.isHost = (data.hostUid === state.online.uid);
         state.online.roomCodeVisible = false;
         listenToRoom();
@@ -1203,7 +1203,7 @@ async function leaveOnlineRoom() {
     }
     stopOnlineTimer();
     state.online.roomCode = null;
-    state.online.roomRef = null;
+    state.online.roomRef = null; try { sessionStorage.removeItem('rally:inRoom'); } catch (e) {}
     state.online.roomData = null;
     state.online.isHost = false;
     state.online.playerName = null;
