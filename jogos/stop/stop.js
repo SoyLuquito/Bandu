@@ -568,18 +568,18 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert(`Só há ${active.length} letras ativas para ${rodadas} rodadas. Ative mais letras ou diminua as rodadas.`);
             return;
         }
-        const updates = { status: 'jogando', jogo: newRound(data, 1, []) };
+        const updates = { status: 'jogando', jogo: newRound(data, 1, [], shuffle(data.config.temas)) };
         players.forEach(p => { updates[`jogadores.${p.uid}.pontosTotal`] = 0; });
         try { await updateDoc(online.roomRef, updates); } catch (e) { console.error(e); }
     });
 
-    function newRound(data, rodada, letrasUsadas) {
+    function newRound(data, rodada, letrasUsadas, temasOrdem) {
         const active = ALPHABET.filter(l =>
             !data.config.letrasDesativadas.includes(l) && !letrasUsadas.includes(l));
         const letra = active[Math.floor(Math.random() * active.length)];
         return {
             rodada,
-            temas: shuffle(data.config.temas),
+            temas: temasOrdem || data.config.temas,
             letra,
             letrasUsadas: [...letrasUsadas, letra],
             inicioEm: Date.now(),
@@ -921,7 +921,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 await updateDoc(online.roomRef, {
                     status: 'jogando',
-                    jogo: newRound(data, data.jogo.rodada + 1, data.jogo.letrasUsadas)
+                    jogo: newRound(data, data.jogo.rodada + 1, data.jogo.letrasUsadas, data.jogo.temas)
                 });
             }
         } catch (e) { console.error(e); }
