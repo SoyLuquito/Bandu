@@ -238,6 +238,43 @@ function nextGuesser() {
     });
 }
 
+function renderLegend(el) {
+    el.innerHTML = state.players.map((p, i) => i === state.cueIdx ? '' : `
+        <span class="legend-item">
+            <span class="player-dot" style="background:${p.color}"></span>${escapeHtml(p.name)}
+        </span>`).join('');
+}
+
+function buildZoom(el) {
+    const R = 4; // 9x9 ao redor da cor
+    const c0 = Math.max(0, Math.min(COLS - (2 * R + 1), state.target.col - R));
+    const r0 = Math.max(0, Math.min(ROWS - (2 * R + 1), state.target.row - R));
+    el.style.gridTemplateColumns = `repeat(${2 * R + 1}, 1fr)`;
+    el.innerHTML = '';
+    for (let row = r0; row < r0 + 2 * R + 1; row++) {
+        for (let col = c0; col < c0 + 2 * R + 1; col++) {
+            const cell = document.createElement('div');
+            cell.className = 'board-cell';
+            cell.style.background = cellColor(col, row);
+            const d = Math.max(Math.abs(col - state.target.col), Math.abs(row - state.target.row));
+            if (d === 1) cell.classList.add('in-frame-2');
+            else if (d === 2) cell.classList.add('in-frame-1');
+            if (col === state.target.col && row === state.target.row) cell.classList.add('target');
+            const here = state.markers.filter(m => m.col === col && m.row === row);
+            if (here.length) {
+                const wrap = document.createElement('div');
+                wrap.className = 'cell-markers';
+                wrap.innerHTML = here.map(m => {
+                    const pl = state.players[m.playerIdx];
+                    return `<span class="cell-marker" style="background:${pl.color}">${escapeHtml(pl.name[0].toUpperCase())}</span>`;
+                }).join('');
+                cell.appendChild(wrap);
+            }
+            el.appendChild(cell);
+        }
+    }
+}
+
 function showGuess(playerIdx) {
     state.selected = null;
     document.getElementById('guessBadge').textContent = roundLabel();
@@ -264,6 +301,7 @@ function showGuess(playerIdx) {
             confirmBtn.disabled = false;
         }
     });
+    renderLegend(document.getElementById('guessLegend'));
     showScreen('guess');
     refreshIcons();
 }
@@ -298,6 +336,8 @@ function showReveal() {
     document.getElementById('revealBadge').textContent = roundLabel();
     document.getElementById('revealSubtitle').textContent =
         `A cor secreta de ${cuePlayer().name} está marcada no tabuleiro.`;
+    buildZoom(document.getElementById('revealZoom'));
+    renderLegend(document.getElementById('revealLegend'));
     buildBoard(document.getElementById('revealBoard'), { showTarget: true, showFrame: true });
 
     const order = state.players.map((p, i) => i)
@@ -364,6 +404,22 @@ function showFinal() {
 
 document.getElementById('playAgainBtn').addEventListener('click', () => showScreen('config'));
 document.getElementById('backHomeBtn').addEventListener('click', () => showScreen('home'));
+
+// ---------- Diagrama de pontuação das regras ----------
+(function buildScoreDiagram() {
+    const el = document.getElementById('scoreDiagram');
+    if (!el) return;
+    const colors = { 3: '#E8590C', 2: '#F08C00', 1: '#FFC078', 0: '#E9ECEF' };
+    let html = '';
+    for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+            const d = Math.max(Math.abs(c), Math.abs(r));
+            const pts = d === 0 ? 3 : d === 1 ? 2 : 1;
+            html += `<div style="background:${colors[pts]}">${pts}</div>`;
+        }
+    }
+    el.innerHTML = html;
+})();
 
 // ---------- Início ----------
 state.players = savedPlayerNames().slice(0, MAX_PLAYERS)

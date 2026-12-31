@@ -46,9 +46,18 @@
                     </p>
                     <p class="panel-desc">
                         Depois você dá uma segunda dica, de <strong>duas palavras</strong>, e todo mundo marca de novo.
-                        Quanto mais perto da cor secreta, mais pontos: <strong>3</strong> no centro,
-                        <strong>2</strong> ao redor e <strong>1</strong> na borda da área. Quem deu a dica ganha
-                        1 ponto por marcador dentro da área.
+                    </p>
+                    <h2 class="panel-subtitle">Como pontua?</h2>
+                    <div class="score-diagram" id="scoreDiagram" aria-hidden="true"></div>
+                    <p class="panel-desc">
+                        Ao redor da cor secreta forma uma área de <strong>5×5</strong>: acertar a cor exata vale
+                        <strong>3 pontos</strong>, marcar nas casas vizinhas vale <strong>2</strong> e na borda da
+                        área vale <strong>1</strong>. Fora da área, <strong>0</strong>. Vale para os dois marcadores
+                        de cada jogador, então dá pra fazer até 6 pontos por rodada.
+                    </p>
+                    <p class="panel-desc">
+                        Quem deu a dica também pontua: <strong>1 ponto por marcador</strong> que cair dentro da
+                        área de 5×5. No fim das voltas, quem tiver mais pontos vence!
                     </p>
                 </div>
 
@@ -146,6 +155,7 @@
                 <h2 class="display-title" id="guessTitle">Onde está a cor?</h2>
                 <p class="subtitle" id="guessSubtitle"></p>
                 <div class="board" id="guessBoard"></div>
+                <div class="marker-legend" id="guessLegend"></div>
                 <div class="guess-preview">
                     <div class="preview-swatch" id="previewSwatch"></div>
                     <span id="previewText">Toque numa cor do tabuleiro</span>
@@ -162,6 +172,9 @@
                 <div class="round-badge" id="revealBadge">Rodada 1</div>
                 <h2 class="display-title">A cor era essa!</h2>
                 <p class="subtitle" id="revealSubtitle"></p>
+                <div class="zoom-label">Zoom da área da cor</div>
+                <div class="board-zoom" id="revealZoom"></div>
+                <div class="marker-legend" id="revealLegend"></div>
                 <div class="board" id="revealBoard"></div>
                 <ul class="score-list" id="revealScores"></ul>
                 <button type="button" class="btn btn-primary btn-block" id="nextBtn">
