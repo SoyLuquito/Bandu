@@ -5,7 +5,7 @@
 // frescos, sem misturar versao nova com arquivo velho do cache), com o
 // cache como reserva offline. Firebase/Google APIs sempre rede.
 
-const CACHE = 'rally-v1.0.0-2';
+const CACHE = 'rally-v1.0.0-3';
 
 const PRECACHE = [
     './',

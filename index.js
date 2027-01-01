@@ -36,7 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Acerte o Tempo agora tem modo Online, com sala e código, igual aos outros jogos.',
                 'Sintonia com cara nova: o espectro virou um semicírculo com leque de pontos e ponteiro, igual ao jogo de tabuleiro.',
                 'Cores com Dicas chegou: tabuleiro de 480 cores, dica de uma palavra e depois de duas, no modo Juntos.',
-                'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.'
+                'Stop Online: sala estilo Stopots, com temas editáveis, avaliação das respostas por maioria e ranking com pódio.',
+                'Mímica com dificuldade: Normal ou Difícil, com acervo bem maior e mais puxado.'
             ]
         },
         {
@@ -274,12 +275,16 @@ document.addEventListener('DOMContentLoaded', () => {
             "search": "mímica mimica",
             "playersMin": 2,
             "modes": "shared",
+                        "updated": true,
             "title": "Mímica",
             "icon": "sparkles",
             "bg": "linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%)",
             "players": "2+ jogadores",
             "device": "Juntos",
-            "description": "Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!"
+            "description": "Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!",
+            "updates": [
+                "Novo modo Difícil, com acervo bem maior e mais puxado, e mais palavras no Normal."
+            ]
         },
         {
             "url": "/jogos/eununca/eununca.html",
