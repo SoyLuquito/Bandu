@@ -267,12 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "bg": "linear-gradient(135deg, #7BE495 0%, #6EC6FF 100%)",
             "players": "3 a 10 jogadores",
             "device": "Juntos ou Online",
-            "description": "Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!",
-            "updates": [
-                "Novos temas \"Disney\" e \"Teatro Musical\".",
-                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo: Objetos, Profissões, Marvel & DC, etc.",
-                "Personagens com a obra junto e futebol com dicas por país."
-            ]
+            "description": "Todos recebem a mesma palavra, exceto o impostor. Descubra quem é o impostor antes que ele te engane!"
         },
         {
             "url": "/jogos/mimica/mimica.html",
@@ -284,14 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "bg": "linear-gradient(135deg, #FFE066 0%, #FF9A8B 100%)",
             "players": "2+ jogadores",
             "device": "Juntos",
-            "description": "Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!",
-            "updates": [
-                "Novos temas \"Disney\" e \"Teatro Musical\".",
-                "Novo modo \"Quem acertou, faz a mímica\".",
-                "Agora com 3 opções de palavra na hora de fazer a mímica.",
-                "Nova opção de tempo ilimitado.",
-                "Personagens Marvel & DC agora mostram a obra, igual Disney e Teatro Musical."
-            ]
+            "description": "Faça mímica para que sua equipe adivinhe a palavra ou frase. Sem falar, sem sons, só gestos!"
         },
         {
             "url": "/jogos/eununca/eununca.html",
@@ -355,14 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "bg": "linear-gradient(135deg, #B197FC 0%, #FF9A8B 100%)",
             "players": "5 a 14 jogadores",
             "device": "Juntos ou Online",
-            "description": "Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!",
-            "updates": [
-                "Novos temas \"Disney\" e \"Teatro Musical\".",
-                "Novo modo \"Infiltrado\".",
-                "No modo \"Sem dica\", o impostor agora recebe apenas o tema do jogo.",
-                "Modo Online ativo.",
-                "Personagens com a obra junto e futebol com dicas por país."
-            ]
+            "description": "Cada jogador recebe uma palavra secreta, compartilhada com sua dupla. O impostor não sabe a palavra e precisa blefar! Dê dicas, descubra sua dupla e desmascare o impostor. Cuidado: pode haver mais de um!"
         }
     ];
 
