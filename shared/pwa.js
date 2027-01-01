@@ -7,8 +7,23 @@
 // estiver dentro de uma sala online (flag rally:inRoom), para não cair
 // da partida. Nesse caso a atualização vale na próxima abertura.
 let registered = false;
+let analyticsLoaded = false;
+
+// Vercel Web Analytics: visitas e paginas mais acessadas (quais jogos).
+// So carrega no dominio da Vercel; local/offline simplesmente nao roda.
+function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    if (!/\.vercel\.app$/.test(window.location.hostname)) return;
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    const script = document.createElement('script');
+    script.defer = true;
+    script.src = '/_vercel/insights/script.js';
+    document.head.appendChild(script);
+}
 
 export function registerServiceWorker() {
+    loadAnalytics();
     if (registered || !('serviceWorker' in navigator)) return;
     registered = true;
     const swUrl = new URL('../sw.js', import.meta.url);
