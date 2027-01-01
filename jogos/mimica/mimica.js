@@ -1412,9 +1412,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const chosenRaw = available[Math.floor(Math.random() * available.length)];
-            const chosen = normalizeEntry(chosenRaw, cat);
-            state.usedWords.add(chosen.word);
-            return chosen;
+            // Só sai do sorteio a palavra ESCOLHIDA (marcada ao confirmar);
+            // as opções não escolhidas voltam pra lista.
+            return normalizeEntry(chosenRaw, cat);
         }
         // fallback: pega o primeiro da primeira categoria disponível
         const cat = getRandomCategoryFromSelected();
@@ -1422,9 +1422,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pool.length === 0) {
             return { word: '—', subtitle: null, cat: CATEGORY_LABELS[cat] || cat.toUpperCase() };
         }
-        const chosen = normalizeEntry(pool[0], cat);
-        state.usedWords.add(chosen.word);
-        return chosen;
+        return normalizeEntry(pool[0], cat);
     }
 
     function pickThreeDistinctWords() {
@@ -1548,6 +1546,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ====== INICIAR MÍMICA (vai para tela de esconder) ======
     document.getElementById('startTimerBtn').addEventListener('click', () => {
         if (!state.selectedWord) return;
+        state.usedWords.add(state.selectedWord.word);
         // Vai pra tela de "esconder e passar"
         document.getElementById('hideSub').innerText = `A palavra de ${state.currentActor} já foi escolhida`;
         showScreen('hide');
